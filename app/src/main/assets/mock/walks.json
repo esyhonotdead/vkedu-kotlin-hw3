@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "routeId": 8,
+    "participantsCount": 3,
+    "participantsLimit": 6,
+    "meetingPlace": "Красная площадь",
+    "startsAt": "2027-01-02T14:00"
+  },
+  {
+    "id": 2,
+    "routeId": 4,
+    "participantsCount": 5,
+    "participantsLimit": 8,
+    "meetingPlace": "Дворцовая площадь",
+    "startsAt": "2027-01-03T12:30"
+  }
+]

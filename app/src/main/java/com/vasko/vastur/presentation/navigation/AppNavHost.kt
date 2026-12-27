@@ -7,6 +7,7 @@ import androidx.compose.ui.res.colorResource
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.vasko.vastur.presentation.screens.AuthWelcomeScreen
 import com.vasko.vastur.presentation.screens.HomeScreen
@@ -18,6 +19,8 @@ object AppRoutes {
     const val LOGIN = "login"
     const val REGISTER = "register"
     const val HOME = "home"
+    const val ROUTES = "routes"
+    const val FILTERS = "filters"
 }
 
 @Composable

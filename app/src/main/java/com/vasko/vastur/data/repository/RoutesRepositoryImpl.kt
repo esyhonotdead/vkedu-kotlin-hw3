@@ -6,6 +6,7 @@ import com.vasko.vastur.domain.repository.RoutesRepository
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
 import java.io.IOException
+import java.net.HttpURLConnection
 
 class RoutesRepositoryImpl(
     private val api: RoutesApi, private val cache: RoutesCache? = null
@@ -16,7 +17,7 @@ class RoutesRepositoryImpl(
         } catch (e: IOException) {
             return cache?.readRoutes() ?: throw e
         } catch (e: HttpException) {
-            if (e.code() < 500) throw e
+            if (e.code() < HttpURLConnection.HTTP_INTERNAL_ERROR) throw e
             return cache?.readRoutes() ?: throw e
         }
         try {

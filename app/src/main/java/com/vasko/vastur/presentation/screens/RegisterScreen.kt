@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,8 +17,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,23 +40,24 @@ fun RegisterScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp)
+            .padding(horizontal = Dimens.SpacingLarge)
     ) {
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(
+            modifier = Modifier.height(
+                Dimens.SpacingExtraLarge + Dimens.SpacingSmall
+            )
+        )
 
-        // Кнопка «Назад» — оформление как на экране входа
         Text(
             text = stringResource(R.string.auth_back_with_arrow),
-            fontFamily = Unbounded,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 22.sp,
+            style = MaterialTheme.typography.headlineMedium,
             color = OnSurface,
             modifier = Modifier.clickable {
                 navController.popBackStack()
             }
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
 
         Box(
             modifier = Modifier.fillMaxWidth()
@@ -63,20 +65,21 @@ fun RegisterScreen(
             Column {
                 Text(
                     text = stringResource(R.string.auth_register),
-                    fontFamily = Unbounded,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 28.sp,
+                    style = MaterialTheme.typography.headlineLarge,
                     color = OnSurface
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(
+                    modifier = Modifier.height(
+                        Dimens.SpacingSmall + Dimens.SpacingVerySmall
+                    )
+                )
 
                 Text(
                     text = stringResource(R.string.auth_register_description),
-                    fontFamily = Unbounded,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 15.sp,
-                    lineHeight = 19.sp,
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        lineHeight = 19.sp
+                    ),
                     color = OnSurface
                 )
             }
@@ -85,22 +88,28 @@ fun RegisterScreen(
                 painter = painterResource(id = R.drawable.shine),
                 contentDescription = null,
                 modifier = Modifier
-                    .size(width = 48.dp, height = 54.dp)
+                    .size(
+                        width = RegisterIllustrationSize.Width,
+                        height = RegisterIllustrationSize.Height
+                    )
                     .align(Alignment.TopEnd)
-                    .offset(y = (-18).dp)
+                    .offset(y = RegisterIllustrationSize.OffsetY)
             )
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(
+            modifier = Modifier.height(
+                Dimens.SpacingExtraLarge
+            )
+        )
 
         Text(
             text = stringResource(R.string.auth_name),
-            fontFamily = Unbounded,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.labelLarge,
             color = OnSurface
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
 
         AuthTextField(
             value = name,
@@ -108,16 +117,15 @@ fun RegisterScreen(
             placeholder = stringResource(R.string.auth_name_placeholder)
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
 
         Text(
             text = stringResource(R.string.auth_email),
-            fontFamily = Unbounded,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.labelLarge,
             color = OnSurface
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
 
         AuthTextField(
             value = email,
@@ -126,16 +134,15 @@ fun RegisterScreen(
             keyboardType = androidx.compose.ui.text.input.KeyboardType.Email
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
 
         Text(
             text = stringResource(R.string.auth_password),
-            fontFamily = Unbounded,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.labelLarge,
             color = OnSurface
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
 
         AuthTextField(
             value = password,
@@ -144,16 +151,15 @@ fun RegisterScreen(
             isPassword = true
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
 
         Text(
             text = stringResource(R.string.auth_repeat_password),
-            fontFamily = Unbounded,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.labelLarge,
             color = OnSurface
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
 
         AuthTextField(
             value = repeatPassword,
@@ -162,8 +168,11 @@ fun RegisterScreen(
             isPassword = true
         )
 
-        Spacer(modifier = Modifier.height(64.dp))
-
+        Spacer(
+            modifier = Modifier.height(
+                Dimens.SpacingHuge + Dimens.SpacingMedium
+            )
+        )
 
         Text(
             text = buildAnnotatedString {
@@ -173,7 +182,7 @@ fun RegisterScreen(
                 withStyle(
                     SpanStyle(
                         color = Secondary,
-                        textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
+                        textDecoration = TextDecoration.Underline
                     )
                 ) {
                     append(stringResource(R.string.auth_terms))
@@ -186,23 +195,21 @@ fun RegisterScreen(
                 withStyle(
                     SpanStyle(
                         color = Secondary,
-                        textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
+                        textDecoration = TextDecoration.Underline
                     )
                 ) {
                     append(stringResource(R.string.auth_privacy))
                 }
             },
-            fontFamily = Unbounded,
-            fontWeight = FontWeight.Normal,
-            fontSize = 12.sp,
-            lineHeight = 24.sp,
+            style = MaterialTheme.typography.bodySmall.copy(
+                lineHeight = 24.sp
+            ),
             color = OnSurface,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
 
-
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
 
         Button(
             onClick = {
@@ -210,8 +217,8 @@ fun RegisterScreen(
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp),
-            shape = RoundedCornerShape(12.dp),
+                .height(Dimens.ButtonHeight),
+            shape = RoundedCornerShape(Dimens.CornerRadiusMedium),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Outline,
                 contentColor = OnSurface
@@ -219,12 +226,16 @@ fun RegisterScreen(
         ) {
             Text(
                 text = stringResource(R.string.auth_create_account),
-                fontFamily = Unbounded,
-                fontWeight = FontWeight.Normal,
-                fontSize = 15.sp
+                style = MaterialTheme.typography.labelLarge
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
     }
+}
+
+private object RegisterIllustrationSize {
+    val Width = 48.dp
+    val Height = 54.dp
+    val OffsetY = (-18).dp
 }

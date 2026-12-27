@@ -1,4 +1,3 @@
-
 package com.vasko.vastur.presentation.components
 
 import androidx.compose.foundation.border
@@ -12,18 +11,16 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.vasko.vastur.R
 import com.vasko.vastur.presentation.ui.theme.*
 
@@ -53,11 +50,8 @@ fun AuthTextField(
                 isFocused = focusState.isFocused
             },
         singleLine = true,
-        textStyle = TextStyle(
-            color = OnSurface,
-            fontFamily = Unbounded,
-            fontWeight = FontWeight.Normal,
-            fontSize = 15.sp
+        textStyle = MaterialTheme.typography.labelLarge.copy(
+            color = OnSurface
         ),
         keyboardOptions = KeyboardOptions(
             keyboardType = if (isPassword) {
@@ -77,13 +71,15 @@ fun AuthTextField(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp)
+                    .height(Dimens.ButtonHeight)
                     .border(
-                        width = 2.dp,
+                        width = Dimens.BorderWidthMedium,
                         color = if (isFocused) Primary else Outline,
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(
+                            Dimens.CornerRadiusMedium
+                        )
                     )
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = Dimens.SpacingSmall + Dimens.SpacingVerySmall),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
@@ -92,10 +88,8 @@ fun AuthTextField(
                     if (value.isEmpty()) {
                         Text(
                             text = placeholder,
-                            color = OnSurfaceVariant,
-                            fontFamily = Unbounded,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 15.sp
+                            style = MaterialTheme.typography.labelLarge,
+                            color = OnSurfaceVariant
                         )
                     }
 

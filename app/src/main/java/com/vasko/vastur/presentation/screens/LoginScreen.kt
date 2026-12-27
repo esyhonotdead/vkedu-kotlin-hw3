@@ -3,22 +3,23 @@ package com.vasko.vastur.presentation.screens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.vasko.vastur.R
 import com.vasko.vastur.presentation.components.AuthButton
 import com.vasko.vastur.presentation.components.AuthTextField
 import com.vasko.vastur.presentation.navigation.AppRoutes
-import com.vasko.vastur.presentation.ui.theme.*
+import com.vasko.vastur.presentation.ui.theme.Dimens
+import com.vasko.vastur.presentation.ui.theme.OnSurface
+import com.vasko.vastur.presentation.ui.theme.Secondary
 
 @Composable
 fun LoginScreen(
@@ -30,22 +31,20 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp)
+            .padding(horizontal = Dimens.SpacingLarge)
     ) {
         Spacer(modifier = Modifier.height(40.dp))
 
         Text(
             text = stringResource(R.string.auth_back_with_arrow),
-            fontFamily = Unbounded,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 22.sp,
+            style = MaterialTheme.typography.headlineMedium,
             color = OnSurface,
             modifier = Modifier.clickable {
                 navController.popBackStack()
             }
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
 
         Box(
             modifier = Modifier.fillMaxWidth()
@@ -53,19 +52,19 @@ fun LoginScreen(
             Column {
                 Text(
                     text = stringResource(R.string.auth_login),
-                    fontFamily = Unbounded,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 28.sp,
+                    style = MaterialTheme.typography.headlineLarge,
                     color = OnSurface
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(
+                    modifier = Modifier.height(
+                        Dimens.SpacingSmall + Dimens.SpacingVerySmall
+                    )
+                )
 
                 Text(
                     text = stringResource(R.string.auth_welcome_back),
-                    fontFamily = Unbounded,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 15.sp,
+                    style = MaterialTheme.typography.labelLarge,
                     color = OnSurface
                 )
             }
@@ -74,21 +73,27 @@ fun LoginScreen(
                 painter = painterResource(id = R.drawable.shine),
                 contentDescription = null,
                 modifier = Modifier
-                    .size(width = 58.dp, height = 64.dp)
+                    .size(
+                        width = LoginIllustrationSize.Width,
+                        height = LoginIllustrationSize.Height
+                    )
                     .align(Alignment.TopEnd)
             )
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingExtraLarge))
 
         Text(
             text = stringResource(R.string.auth_email),
-            fontFamily = Unbounded,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.labelLarge,
             color = OnSurface
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(
+            modifier = Modifier.height(
+                Dimens.SpacingSmall + Dimens.SpacingVerySmall
+            )
+        )
 
         AuthTextField(
             value = email,
@@ -97,16 +102,19 @@ fun LoginScreen(
             keyboardType = KeyboardType.Email
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
 
         Text(
             text = stringResource(R.string.auth_password),
-            fontFamily = Unbounded,
-            fontSize = 15.sp,
+            style = MaterialTheme.typography.labelLarge,
             color = OnSurface
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(
+            modifier = Modifier.height(
+                Dimens.SpacingSmall + Dimens.SpacingVerySmall
+            )
+        )
 
         AuthTextField(
             value = password,
@@ -115,7 +123,7 @@ fun LoginScreen(
             isPassword = true
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingExtraLarge))
 
         AuthButton(
             text = stringResource(R.string.auth_login),
@@ -124,7 +132,7 @@ fun LoginScreen(
             }
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
 
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -132,19 +140,15 @@ fun LoginScreen(
         ) {
             Text(
                 text = stringResource(R.string.auth_no_account),
-                fontFamily = Unbounded,
-                fontWeight = FontWeight.Normal,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = OnSurface
             )
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(Dimens.SpacingVerySmall))
 
             Text(
                 text = stringResource(R.string.auth_register_action),
-                fontFamily = Unbounded,
-                fontWeight = FontWeight.Normal,
-                fontSize = 12.sp,
+                style = MaterialTheme.typography.bodySmall,
                 color = Secondary,
                 modifier = Modifier.clickable {
                     navController.navigate(AppRoutes.REGISTER)
@@ -152,4 +156,9 @@ fun LoginScreen(
             )
         }
     }
+}
+
+private object LoginIllustrationSize {
+    val Width = 58.dp
+    val Height = 64.dp
 }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,12 +20,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -32,41 +31,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import com.vasko.vastur.R
 import com.vasko.vastur.presentation.ui.theme.Dimens
 
 @Composable
-fun PrimaryButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    minHeight: Dp = Dimens.ButtonHeight
-) {
-    CompactTouchLayout {
-        Button(
-            onClick = onClick,
-            modifier = modifier.heightIn(min = minHeight),
-            shape = RoundedCornerShape(Dimens.CornerRadiusMedium)
-        ) {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelLarge,
-                textAlign = TextAlign.Center
-            )
-        }
+fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = Dimens.ButtonHeight),
+        shape = RoundedCornerShape(Dimens.CornerRadiusMedium)
+    ) {
+        Text(text = text, style = MaterialTheme.typography.labelLarge)
     }
-}
-
-@Composable
-fun CompactTouchLayout(content: @Composable () -> Unit) {
-    CompositionLocalProvider(
-        LocalMinimumInteractiveComponentSize provides Dp.Unspecified,
-        content = content
-    )
 }
 
 @Composable
@@ -81,11 +58,7 @@ fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modi
         ),
         border = BorderStroke(Dimens.BorderWidthThick, MaterialTheme.colorScheme.primary)
     ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelLarge,
-            textAlign = TextAlign.Center
-        )
+        Text(text = text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -101,13 +74,15 @@ fun AppTextField(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val shape = RoundedCornerShape(Dimens.CornerRadiusSmall)
     val textStyle = MaterialTheme.typography.labelLarge
+    val hintColor = MaterialTheme.colorScheme.onSurfaceVariant
+
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = Dimens.TextFieldHeight)
-            .background(color = MaterialTheme.colorScheme.surface, shape = shape)
+            .height(Dimens.TextFieldHeight)
+            .background(MaterialTheme.colorScheme.surface, shape)
             .border(
                 width = Dimens.BorderWidthThick,
                 color = if (isFocused) {
@@ -116,32 +91,25 @@ fun AppTextField(
                     MaterialTheme.colorScheme.outline
                 },
                 shape = shape
-            ),
+            )
+            .padding(horizontal = Dimens.TextFieldPadding),
         textStyle = textStyle.copy(color = MaterialTheme.colorScheme.onSurface),
         singleLine = true,
         interactionSource = interactionSource,
         cursorBrush = SolidColor(MaterialTheme.colorScheme.secondary),
-        decorationBox = { innerTextField ->
-            Row(
-                modifier = Modifier.padding(horizontal = Dimens.TextFieldPadding),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+        decorationBox = { textField ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(modifier = Modifier.weight(1f)) {
                     if (value.isEmpty()) {
-                        Text(
-                            text = placeholder,
-                            style = textStyle,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Text(text = placeholder, style = textStyle, color = hintColor)
                     }
-                    innerTextField()
+                    textField()
                 }
                 if (trailingIcon != null) {
                     Icon(
                         painter = painterResource(trailingIcon),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = hintColor
                     )
                 }
             }
@@ -151,17 +119,13 @@ fun AppTextField(
 
 @Composable
 fun LoadingState(modifier: Modifier = Modifier) {
-    val description = stringResource(R.string.state_loading)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(Dimens.SpacingLarge),
         contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator(
-            modifier = Modifier.semantics { contentDescription = description },
-            color = MaterialTheme.colorScheme.secondary
-        )
+        CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
     }
 }
 
@@ -176,10 +140,7 @@ fun MessageState(
         modifier = modifier
             .fillMaxWidth()
             .padding(Dimens.SpacingLarge),
-        verticalArrangement = Arrangement.spacedBy(
-            Dimens.SpacingSmall,
-            Alignment.CenterVertically
-        ),
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(

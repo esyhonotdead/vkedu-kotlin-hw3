@@ -19,10 +19,10 @@ object Dimens {
     val IconSizeMedium = 24.dp
     val IconSizeLarge = 32.dp
 
+    val ButtonHeight = 48.dp
     val BorderWidth = 1.dp
     val BorderWidthThick = 2.dp
 
-    val ButtonHeight = 48.dp
     val CardButtonHeight = 44.dp
     val TextFieldHeight = 48.dp
     val TextFieldPadding = 14.dp
@@ -31,10 +31,6 @@ object Dimens {
     val ChipPaddingHorizontal = 18.dp
     val ChipPaddingVertical = 10.dp
     val AppliedChipPadding = 14.dp
-    val BadgePaddingVertical = 5.dp
-    val TabSize = 44.dp
     val CardMinWidth = 320.dp
     val CardImageHeight = 130.dp
-    val BadgeWaveAmplitude = 3.dp
-    val BadgeWaveStep = 4.dp
 }

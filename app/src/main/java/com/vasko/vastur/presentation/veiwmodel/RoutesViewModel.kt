@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
+const val SEARCH_DELAY_MILLIS = 300L
+
 sealed interface RoutesUiState {
     data object Loading : RoutesUiState
     data object Empty : RoutesUiState
@@ -92,9 +94,14 @@ class RoutesViewModel(
     }
 
     fun searchRoutes(city: String? = null, name: String? = null, tags: List<String>? = null) {
-        this.city = city?.trim()?.takeIf { it.isNotEmpty() }
-        this.name = name?.trim()?.takeIf { it.isNotEmpty() }
-        this.tags = tags?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }
+        val newCity = city?.trim()?.takeIf { it.isNotEmpty() }
+        val newName = name?.trim()?.takeIf { it.isNotEmpty() }
+        val newTags = tags?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }
+        if (newCity == this.city && newName == this.name && newTags == this.tags) return
+
+        this.city = newCity
+        this.name = newName
+        this.tags = newTags
         loadRoutes()
     }
 }

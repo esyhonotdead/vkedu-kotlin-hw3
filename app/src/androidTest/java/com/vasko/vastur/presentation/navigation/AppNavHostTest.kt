@@ -37,7 +37,7 @@ class AppNavHostTest {
 
     @Test
     fun opensFiltersFromRoutesAndReturns() {
-        compose.onNodeWithContentDescription(context.getString(R.string.tab_routes)).performClick()
+        compose.onNodeWithContentDescription(context.getString(R.string.nav_catalog)).performClick()
         assertRoute(AppRoutes.ROUTES)
         compose.onNodeWithText(context.getString(R.string.filters_title)).performClick()
         assertRoute(AppRoutes.FILTERS)

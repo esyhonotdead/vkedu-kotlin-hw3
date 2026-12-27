@@ -1,6 +1,5 @@
-package com.vasko.vastur.data.mock
+package com.vasko.vastur.data.remote
 
-import com.vasko.vastur.data.remote.RoutesApi
 import com.vasko.vastur.domain.model.Route
 import com.vasko.vastur.domain.model.RouteFilter
 

@@ -1,4 +1,4 @@
-package com.vasko.vastur.data.mock
+package com.vasko.vastur.data.remote
 
 import android.content.Context
 import com.google.gson.Gson

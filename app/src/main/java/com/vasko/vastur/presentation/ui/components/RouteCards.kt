@@ -1,4 +1,4 @@
-package com.vasko.vastur.presentation.components
+package com.vasko.vastur.presentation.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -21,8 +21,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
 import com.vasko.vastur.R
-import com.vasko.vastur.presentation.model.RouteCardUi
-import com.vasko.vastur.presentation.model.WalkCardUi
+import com.vasko.vastur.presentation.state.RouteCardUi
+import com.vasko.vastur.presentation.state.WalkCardUi
 import com.vasko.vastur.presentation.ui.theme.Dimens
 
 @Composable
@@ -47,11 +47,7 @@ fun RouteCard(
         CardBody(
             title = card.title,
             onClick = onClick,
-            titleStyle = if (isCompact) {
-                MaterialTheme.typography.titleMedium
-            } else {
-                MaterialTheme.typography.headlineMedium
-            },
+            titleStyle = cardTitleStyle(isCompact),
             topPadding = if (isCompact) Dimens.CardPadding else Dimens.SpacingCompact
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpacingVerySmall)) {
@@ -75,11 +71,17 @@ fun RouteCard(
 }
 
 @Composable
-fun WalkCard(card: WalkCardUi, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun WalkCard(
+    card: WalkCardUi,
+    isCompact: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     CardContainer(modifier) {
         CardBody(
             title = card.title,
             onClick = onClick,
+            titleStyle = cardTitleStyle(isCompact),
             titleSpacing = Dimens.SpacingSmall
         ) {
             Text(
@@ -115,6 +117,13 @@ fun WalkCard(card: WalkCardUi, onClick: () -> Unit, modifier: Modifier = Modifie
 }
 
 @Composable
+private fun cardTitleStyle(isCompact: Boolean): TextStyle = if (isCompact) {
+    MaterialTheme.typography.titleMedium
+} else {
+    MaterialTheme.typography.headlineMedium
+}
+
+@Composable
 private fun CardContainer(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -130,7 +139,7 @@ private fun CardContainer(modifier: Modifier, content: @Composable ColumnScope.(
 private fun CardBody(
     title: String,
     onClick: () -> Unit,
-    titleStyle: TextStyle = MaterialTheme.typography.headlineMedium,
+    titleStyle: TextStyle,
     topPadding: Dp = Dimens.CardPadding,
     titleSpacing: Dp = Dimens.SpacingCompact,
     content: @Composable ColumnScope.() -> Unit

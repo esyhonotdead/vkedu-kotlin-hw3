@@ -1,4 +1,4 @@
-package com.vasko.vastur.presentation.model
+package com.vasko.vastur.presentation.state
 
 import androidx.annotation.StringRes
 import com.vasko.vastur.R

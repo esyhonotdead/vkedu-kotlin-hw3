@@ -1,4 +1,4 @@
-package com.vasko.vastur.presentation.model
+package com.vasko.vastur.presentation.state
 
 import com.vasko.vastur.domain.model.Route
 import com.vasko.vastur.domain.model.RouteCriteria
@@ -7,7 +7,6 @@ import com.vasko.vastur.domain.model.RouteMetrics
 import com.vasko.vastur.domain.model.Walk
 import com.vasko.vastur.presentation.veiwmodel.FiltersUiState
 import com.vasko.vastur.presentation.veiwmodel.RoutesUiState
-import com.vasko.vastur.presentation.veiwmodel.WalksUiState
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -45,10 +44,13 @@ class RoutesContentTest {
     }
 
     @Test
-    fun content_showsOnlyRoutesWhenFiltered() {
+    fun content_keepsWalksOfMatchingRoutesWhenFiltered() {
         val content = build(criteria = RouteCriteria(themeIds = setOf(1))) as RoutesContent.Success
         assertEquals(true, content.isFiltered)
-        assertEquals(500, content.items.size)
+        assertEquals(501, content.items.size)
+        assertEquals("walk-7", content.items[1].key)
+        val withoutWalk = build(query = "Маршрут 2") as RoutesContent.Success
+        assertEquals(true, withoutWalk.items.none { it is WalkCardUi })
         assertEquals(false, (build() as RoutesContent.Success).isFiltered)
     }
 

@@ -30,7 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.vasko.vastur.R
-import com.vasko.vastur.presentation.components.CompactTouchLayout
+import com.vasko.vastur.presentation.ui.components.CompactTouchLayout
 import com.vasko.vastur.presentation.ui.theme.Dimens
 import com.vasko.vastur.presentation.ui.theme.White
 

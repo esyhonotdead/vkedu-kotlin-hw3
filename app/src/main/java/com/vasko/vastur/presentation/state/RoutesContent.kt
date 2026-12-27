@@ -1,4 +1,4 @@
-package com.vasko.vastur.presentation.model
+package com.vasko.vastur.presentation.state
 
 import com.vasko.vastur.domain.model.Route
 import com.vasko.vastur.domain.model.RouteCriteria
@@ -7,7 +7,6 @@ import com.vasko.vastur.domain.model.Walk
 import com.vasko.vastur.domain.model.search
 import com.vasko.vastur.presentation.veiwmodel.FiltersUiState
 import com.vasko.vastur.presentation.veiwmodel.RoutesUiState
-import com.vasko.vastur.presentation.veiwmodel.WalksUiState
 import java.time.LocalDateTime
 
 private const val METERS_IN_KILOMETER = 1000.0
@@ -76,7 +75,7 @@ fun buildRoutesContent(
 
     val isFiltered = !criteria.isEmpty || query.isNotBlank()
     val filtersById = filtersState.filters.associateBy(RouteFilter::id)
-    val walksByRoute = if (isFiltered) emptyMap() else walksState.walks.groupBy(Walk::routeId)
+    val walksByRoute = walksState.walks.groupBy(Walk::routeId)
     return RoutesContent.Success(
         items = routes.flatMap { route ->
             listOf(route.toCard(filtersById)) +

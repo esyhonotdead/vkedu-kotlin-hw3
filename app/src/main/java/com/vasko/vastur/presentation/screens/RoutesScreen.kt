@@ -35,19 +35,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vasko.vastur.R
 import com.vasko.vastur.domain.model.RouteCriteria
-import com.vasko.vastur.presentation.components.AppTextField
-import com.vasko.vastur.presentation.components.LoadingState
-import com.vasko.vastur.presentation.components.MessageState
-import com.vasko.vastur.presentation.components.RouteCard
-import com.vasko.vastur.presentation.components.WalkCard
-import com.vasko.vastur.presentation.model.AppliedFilters
-import com.vasko.vastur.presentation.model.RouteCardUi
-import com.vasko.vastur.presentation.model.RouteListItem
-import com.vasko.vastur.presentation.model.RoutesContent
-import com.vasko.vastur.presentation.model.WalkCardUi
-import com.vasko.vastur.presentation.model.buildAppliedFilters
-import com.vasko.vastur.presentation.model.buildRoutesContent
-import com.vasko.vastur.presentation.model.label
+import com.vasko.vastur.presentation.state.AppliedFilters
+import com.vasko.vastur.presentation.state.RouteCardUi
+import com.vasko.vastur.presentation.state.RouteListItem
+import com.vasko.vastur.presentation.state.RoutesContent
+import com.vasko.vastur.presentation.state.WalkCardUi
+import com.vasko.vastur.presentation.state.buildAppliedFilters
+import com.vasko.vastur.presentation.state.buildRoutesContent
+import com.vasko.vastur.presentation.state.label
+import com.vasko.vastur.presentation.ui.components.AppTextField
+import com.vasko.vastur.presentation.ui.components.LoadingState
+import com.vasko.vastur.presentation.ui.components.MessageState
+import com.vasko.vastur.presentation.ui.components.RouteCard
+import com.vasko.vastur.presentation.ui.components.WalkCard
 import com.vasko.vastur.presentation.ui.theme.Dimens
 import com.vasko.vastur.presentation.ui.theme.White
 import com.vasko.vastur.presentation.veiwmodel.FiltersViewModel
@@ -166,6 +166,7 @@ fun RoutesScreen(
 
                         is WalkCardUi -> WalkCard(
                             card = item,
+                            isCompact = content.isFiltered,
                             onClick = { onRouteClick(item.routeId) },
                             modifier = Modifier.padding(bottom = Dimens.SpacingCompact)
                         )

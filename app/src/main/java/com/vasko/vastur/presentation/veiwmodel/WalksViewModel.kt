@@ -2,20 +2,14 @@ package com.vasko.vastur.presentation.veiwmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.vasko.vastur.domain.model.Walk
 import com.vasko.vastur.domain.repository.WalksRepository
+import com.vasko.vastur.presentation.state.WalksUiState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-
-sealed interface WalksUiState {
-    data object Loading : WalksUiState
-    data class Success(val walks: List<Walk>) : WalksUiState
-    data object Error : WalksUiState
-}
 
 class WalksViewModel(private val repository: WalksRepository) : ViewModel() {
     private val _state = MutableStateFlow<WalksUiState>(WalksUiState.Loading)

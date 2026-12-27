@@ -1,4 +1,4 @@
-package com.vasko.vastur.presentation.components
+package com.vasko.vastur.presentation.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke

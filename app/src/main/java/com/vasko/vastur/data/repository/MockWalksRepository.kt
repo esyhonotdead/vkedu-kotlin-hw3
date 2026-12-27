@@ -1,5 +1,6 @@
-package com.vasko.vastur.data.mock
+package com.vasko.vastur.data.repository
 
+import com.vasko.vastur.data.remote.MockAssetSource
 import com.vasko.vastur.domain.model.Walk
 import com.vasko.vastur.domain.repository.WalksRepository
 

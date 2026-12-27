@@ -1,4 +1,4 @@
-package com.vasko.vastur.presentation.components
+package com.vasko.vastur.presentation.ui.components
 
 import android.icu.text.ListFormatter
 import android.icu.text.MessageFormat

@@ -1,7 +1,6 @@
+
 package com.vasko.vastur.presentation.navigation
 
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
@@ -9,13 +8,15 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.vasko.vastur.R
+import com.vasko.vastur.presentation.screens.AuthWelcomeScreen
 import com.vasko.vastur.presentation.screens.HomeScreen
-import com.vasko.vastur.presentation.ui.components.BottomNavBar
-import com.vasko.vastur.presentation.ui.components.BottomNavItem
-import com.vasko.vastur.presentation.ui.theme.Dimens
+import com.vasko.vastur.presentation.screens.LoginScreen
+import com.vasko.vastur.presentation.screens.RegisterScreen
 
 object AppRoutes {
+    const val AUTH_WELCOME = "auth_welcome"
+    const val LOGIN = "login"
+    const val REGISTER = "register"
     const val HOME = "home"
 }
 
@@ -23,40 +24,24 @@ object AppRoutes {
 fun AppNavHost(
     navController: NavHostController = rememberNavController()
 ) {
-    Scaffold(
-        containerColor = colorResource(
-            R.color.home_screen_background
-        ),
-        bottomBar = {
-            BottomNavBar(
-                selectedItem = BottomNavItem.HOME,
-                enabledItems = setOf(BottomNavItem.HOME),
-                onItemSelected = { item ->
-                    if (item == BottomNavItem.HOME) {
-                        navController.navigate(AppRoutes.HOME) {
-                            launchSingleTop = true
-                        }
-                    }
-                },
-                modifier = Modifier
-                    .navigationBarsPadding()
-                    .padding(
-                        horizontal = Dimens.SpacingMedium,
-                        vertical = Dimens.SpacingVerySmall
-                    )
-            )
+    NavHost(
+        navController = navController,
+        startDestination = AppRoutes.AUTH_WELCOME
+    ) {
+        composable(AppRoutes.AUTH_WELCOME) {
+            AuthWelcomeScreen(navController)
         }
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = AppRoutes.HOME,
-            modifier = Modifier
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding)
-        ) {
-            composable(AppRoutes.HOME) {
-                HomeScreen()
-            }
+
+        composable(AppRoutes.LOGIN) {
+            LoginScreen(navController)
+        }
+
+        composable(AppRoutes.REGISTER) {
+            RegisterScreen(navController)
+        }
+
+        composable(AppRoutes.HOME) {
+            HomeScreen()
         }
     }
 }

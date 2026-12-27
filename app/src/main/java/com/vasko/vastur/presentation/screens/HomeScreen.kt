@@ -1,4 +1,4 @@
-package com.vasko.vastur.presentation.screen
+package com.vasko.vastur.presentation.screens
 
 import androidx.compose.runtime.Composable
 

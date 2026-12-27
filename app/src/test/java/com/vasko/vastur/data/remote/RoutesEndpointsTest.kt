@@ -1,15 +1,20 @@
 package com.vasko.vastur.data.remote
 
-import com.vasko.vastur.data.repository.*
-import com.vasko.vastur.domain.model.RouteFilter
 
-
+import com.vasko.vastur.data.repository.CachedFilters
+import com.vasko.vastur.data.repository.FilterCache
+import com.vasko.vastur.data.repository.FiltersRepository
 import com.vasko.vastur.data.repository.RoutesRepositoryImpl
 import com.vasko.vastur.domain.model.Route
+import com.vasko.vastur.domain.model.RouteFilter
 import com.vasko.vastur.domain.model.RouteMetrics
 import com.vasko.vastur.domain.model.Stops
-import java.util.concurrent.ConcurrentLinkedQueue
+import com.vasko.vastur.presentation.veiwmodel.RoutesUiState
+import com.vasko.vastur.presentation.veiwmodel.RoutesViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -22,20 +27,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import com.vasko.vastur.presentation.veiwmodel.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.flow.first
+import java.util.concurrent.ConcurrentLinkedQueue
 
 class RoutesEndpointsTest {
     private val requests = ConcurrentLinkedQueue<Request>()
     private var responseCode = 200
+    private var failNetwork = false
 
     private val api = Retrofit.Builder()
         .baseUrl("https://routes.test/")
         .client(
             OkHttpClient.Builder()
                 .addInterceptor { chain ->
+                    if (failNetwork) throw java.io.IOException("offline")
                     val request = chain.request()
                     requests.add(request)
                     Response.Builder()
@@ -221,6 +225,62 @@ class RoutesEndpointsTest {
         responseCode = 200
         vm.loadRoutes()
         withTimeout(5000) { vm.uiState.first { it is RoutesUiState.Success } }
+        Unit
+    }
+
+    private class MemoryRoutesCache : com.vasko.vastur.data.repository.RoutesCache {
+        var routes: List<Route>? = null
+        var active: Route? = null
+        var writeOk = true
+        override suspend fun readRoutes(): List<Route>? = routes
+        override suspend fun writeRoutes(routes: List<Route>): Boolean {
+            if (writeOk) this.routes = routes
+            return writeOk
+        }
+
+        override suspend fun readActiveRoute(): Route? = active
+        override suspend fun writeActiveRoute(route: Route?): Boolean {
+            if (writeOk) active = route
+            return writeOk
+        }
+    }
+
+    @Test
+    fun routesCache_returnsLastListOffline() = runBlocking {
+        val cache = MemoryRoutesCache()
+        val repo = RoutesRepositoryImpl(api, cache)
+        val fresh = repo.getRoutes()
+        assertEquals(fresh, cache.routes)
+        failNetwork = true
+        assertEquals(fresh, repo.getRoutes())
+        assertThrows(java.io.IOException::class.java) {
+            runBlocking { RoutesRepositoryImpl(api, MemoryRoutesCache()).getRoutes() }
+        }
+        Unit
+    }
+
+    @Test
+    fun activeRoute_isRestoredAndCleared() = runBlocking {
+        val cache = MemoryRoutesCache()
+        val repo = RoutesRepositoryImpl(api, cache)
+        val selected = repo.getRoutes().first()
+        repo.setActiveRoute(selected)
+        assertEquals(selected, RoutesRepositoryImpl(api, cache).getActiveRoute())
+        repo.setActiveRoute(null)
+        org.junit.Assert.assertNull(repo.getActiveRoute())
+    }
+
+    @Test
+    fun routesCache_fallsBackForServerErrorsButNotClientErrors() = runBlocking {
+        val cache = MemoryRoutesCache()
+        val repo = RoutesRepositoryImpl(api, cache)
+        val fresh = repo.getRoutes()
+        responseCode = 503
+        assertEquals(fresh, repo.getRoutes())
+        responseCode = 403
+        assertThrows(retrofit2.HttpException::class.java) {
+            runBlocking { repo.getRoutes() }
+        }
         Unit
     }
 }

@@ -6,7 +6,14 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.vasko.vastur.R.font.*
+import com.vasko.vastur.R.font.unbounded_black
+import com.vasko.vastur.R.font.unbounded_bold
+import com.vasko.vastur.R.font.unbounded_extra_bold
+import com.vasko.vastur.R.font.unbounded_extra_light
+import com.vasko.vastur.R.font.unbounded_light
+import com.vasko.vastur.R.font.unbounded_medium
+import com.vasko.vastur.R.font.unbounded_regular
+import com.vasko.vastur.R.font.unbounded_semi_bold
 
 val Unbounded = FontFamily(
     Font(unbounded_extra_light, FontWeight.ExtraLight),

@@ -1,8 +1,7 @@
 package com.vasko.vastur.data.remote
 
-import com.vasko.vastur.domain.model.RouteFilter
-
 import com.vasko.vastur.domain.model.Route
+import com.vasko.vastur.domain.model.RouteFilter
 import retrofit2.http.GET
 import retrofit2.http.Query
 

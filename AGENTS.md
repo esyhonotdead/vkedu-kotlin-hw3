@@ -55,3 +55,11 @@ from `master`. Merge completed releases and hotfixes into both `master` and `dev
 Use short, imperative commit subjects such as `Validate route search filters`. In pull requests,
 summarize behavior changes, list the checks you ran, link any relevant issue, and include
 screenshots for visible UI changes.
+
+
+## Navigation
+`MainActivity` hosts `AppNavHost` in `presentation/navigation`. `AppRoutes.HOME` is the start destination and currently opens `HomeScreen`.
+- Add a unique stable route to `AppRoutes` and a `composable(route)` entry in `AppNavHost` for each new screen.
+- Keep navigation decisions in the host; expose navigation as callbacks from screens rather than passing `NavController` into screen UI.
+- Use `navController.navigate(AppRoutes.DESTINATION)` for forward navigation and `navController.popBackStack()` for back navigation. Define typed navigation arguments when needed and avoid passing large objects.
+- Do not add placeholder screen UI solely for navigation. When adding a real screen, register it in the graph and add tests for the relevant navigation flow.

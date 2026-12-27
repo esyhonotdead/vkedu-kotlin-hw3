@@ -2,11 +2,10 @@ package com.vasko.vastur.data.repository
 
 import android.content.Context
 import com.google.gson.Gson
-import com.google.gson.JsonParseException
 import com.vasko.vastur.data.remote.RoutesApi
 import com.vasko.vastur.domain.model.RouteFilter
-import java.io.IOException
 import retrofit2.HttpException
+import java.io.IOException
 
 data class CachedFilters(val items: List<RouteFilter>, val savedAtMillis: Long)
 data class FilterResult(val filters: List<RouteFilter>, val isStale: Boolean)

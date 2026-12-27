@@ -19,6 +19,12 @@ sealed interface RoutesUiState {
     data object Error : RoutesUiState
 }
 
+sealed interface ActiveRouteUiState {
+    data object Loading : ActiveRouteUiState
+    data class Ready(val route: Route?) : ActiveRouteUiState
+    data object Error : ActiveRouteUiState
+}
+
 class RoutesViewModel(
     private val repository: RoutesRepository,
     private val launchContext: kotlin.coroutines.CoroutineContext = kotlin.coroutines.EmptyCoroutineContext
@@ -26,6 +32,33 @@ class RoutesViewModel(
     private val _uiState = MutableStateFlow<RoutesUiState>(RoutesUiState.Loading)
 
     val uiState: StateFlow<RoutesUiState> = _uiState.asStateFlow()
+
+    private val _activeRouteState = MutableStateFlow<ActiveRouteUiState>(ActiveRouteUiState.Loading)
+    val activeRouteState: StateFlow<ActiveRouteUiState> = _activeRouteState.asStateFlow()
+    private var activeRouteJob: Job? = viewModelScope.launch(launchContext) {
+        try {
+            _activeRouteState.value = ActiveRouteUiState.Ready(repository.getActiveRoute())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            _activeRouteState.value = ActiveRouteUiState.Error
+        }
+    }
+
+    fun setActiveRoute(route: Route?) {
+        val previous = activeRouteJob
+        activeRouteJob = viewModelScope.launch(launchContext) {
+            previous?.join()
+            try {
+                repository.setActiveRoute(route)
+                _activeRouteState.value = ActiveRouteUiState.Ready(route)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _activeRouteState.value = ActiveRouteUiState.Error
+            }
+        }
+    }
 
     private var loadJob: Job? = null
     private var city: String? = null

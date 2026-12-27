@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Название приложения -->
     <string name="app_name">vk_edu_kotlin_hw3</string>
     <string name="content_locale" translatable="false">ru</string>
 
@@ -52,4 +54,46 @@
     <string name="duration_two_hours">2 часа</string>
     <string name="duration_one_to_two_hours">1–2 часа</string>
     <string name="duration_three_hours_and_more">3+ часов</string>
+    <string name="auth_app_name">ВАСЬТУР</string>
+
+    <!-- Приветственный экран -->
+    <string name="auth_login">Вход</string>
+    <string name="auth_register">Регистрация</string>
+    <string name="auth_continue_guest">Продолжить без входа</string>
+    <string name="auth_login_problems">Проблемы со входом?</string>
+
+    <!-- Общие элементы -->
+    <string name="auth_back">Назад</string>
+    <string name="auth_back_with_arrow">‹ Назад</string>
+    <string name="auth_email">Электронная почта</string>
+    <string name="auth_password">Пароль</string>
+    <string name="auth_name">Имя</string>
+    <string name="auth_repeat_password">Повторите пароль</string>
+
+    <!-- Подсказки полей -->
+    <string name="auth_name_placeholder">Введите имя</string>
+    <string name="auth_email_placeholder">example@gmail.com</string>
+    <string name="auth_password_placeholder">Введите пароль</string>
+    <string name="auth_repeat_password_placeholder">Введите пароль ещё раз</string>
+
+    <!-- Экран входа -->
+    <string name="auth_welcome_back">Рады тебя видеть!</string>
+    <string name="auth_no_account">Нет аккаунта?</string>
+    <string name="auth_register_action">Зарегистрироваться!</string>
+
+    <!-- Экран регистрации -->
+    <string name="auth_register_description">Создай аккаунт, чтобы сохранять и публиковать маршруты.</string>
+    <string name="auth_terms_prefix">Продолжая, вы принимаете наши</string>
+    <string name="auth_terms">Условия использования</string>
+    <string name="auth_privacy_middle">и подтверждаете, что</string>
+    <string name="auth_privacy">ознакомились с Политикой конфиденциальности</string>
+    <string name="auth_create_account">Создать аккаунт</string>
+
+    <!-- Пароль -->
+    <string name="auth_show_password">Показать пароль</string>
+    <string name="auth_hide_password">Скрыть пароль</string>
+
+    <!-- Описания изображений -->
+    <string name="auth_cat_description">Кот-путешественник с картой</string>
+
 </resources>

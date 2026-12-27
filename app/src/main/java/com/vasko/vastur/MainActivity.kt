@@ -12,8 +12,8 @@ import com.vasko.vastur.presentation.ui.theme.AppTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val barStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+        enableEdgeToEdge()
+
         setContent {
             AppTheme {
                 AppNavHost()

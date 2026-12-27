@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="route_title">По следам старой Москвы</string>
+    <string name="route_category">История и архитектура</string>
+    <string name="route_metrics">6 остановок · 2 часа · 4,5 км</string>
+    <string name="route_description">Прогулка по старинным улицам Москвы, где здания хранят истории разных эпох.</string>
+
+    <string name="route_highlights_title">Что вас ждёт</string>
+    <string name="route_highlight_1">Красивые места для фотографий</string>
+    <string name="route_highlight_2">Архитектура прошлых столетий</string>
+    <string name="route_highlight_3">Необычные истории о Москве</string>
+    <string name="route_highlight_4">Атмосфера старинных улиц</string>
+
+    <string name="route_stops_title">Остановки</string>
+    <string name="route_stop_1">Чистые пруды</string>
+    <string name="route_stop_2">Дом Чайковского</string>
+    <string name="route_stop_3">Историческая площадь</string>
+    <string name="route_stop_4">Усадьба Салтыковых</string>
+    <string name="route_stop_5">Старинный переулок</string>
+
+    <string name="route_back">Назад</string>
+    <string name="route_add_favorite">Добавить в избранное</string>
+    <string name="route_remove_favorite">Удалить из избранного</string>
+    <string name="route_open_map">Открыть карту</string>
+    <string name="route_start">Начать маршрут</string>
+</resources>

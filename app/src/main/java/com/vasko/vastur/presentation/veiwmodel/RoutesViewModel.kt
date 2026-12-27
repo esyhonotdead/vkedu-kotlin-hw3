@@ -1,0 +1,67 @@
+package com.vasko.vastur.presentation.veiwmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.vasko.vastur.domain.model.Route
+import com.vasko.vastur.domain.repository.RoutesRepository
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
+
+sealed interface RoutesUiState {
+    data object Loading : RoutesUiState
+    data object Empty : RoutesUiState
+
+    data class Success(val routes: List<Route>) : RoutesUiState
+    data object Error : RoutesUiState
+}
+
+class RoutesViewModel(
+    private val repository: RoutesRepository,
+    private val launchContext: kotlin.coroutines.CoroutineContext = kotlin.coroutines.EmptyCoroutineContext
+) : ViewModel() {
+    private val _uiState = MutableStateFlow<RoutesUiState>(RoutesUiState.Loading)
+
+    val uiState: StateFlow<RoutesUiState> = _uiState.asStateFlow()
+
+    private var loadJob: Job? = null
+    private var city: String? = null
+    private var name: String? = null
+    private var tags: List<String>? = null
+
+    init {
+        loadRoutes()
+    }
+
+    fun loadRoutes() {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch(launchContext) {
+            _uiState.value = RoutesUiState.Loading
+
+            try {
+                val routes =
+                    if (city == null && name == null && tags == null) repository.getRoutes() else repository.getRoutesByFilter(
+                        city,
+                        name,
+                        tags
+                    )
+                _uiState.value =
+                    if (routes.isEmpty()) RoutesUiState.Empty else RoutesUiState.Success(routes)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.value = RoutesUiState.Error
+            }
+        }
+    }
+
+    fun searchRoutes(city: String? = null, name: String? = null, tags: List<String>? = null) {
+        this.city = city?.trim()?.takeIf { it.isNotEmpty() }
+        this.name = name?.trim()?.takeIf { it.isNotEmpty() }
+        this.tags = tags?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }
+        loadRoutes()
+    }
+}

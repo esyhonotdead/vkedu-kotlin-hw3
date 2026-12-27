@@ -11,12 +11,13 @@ private val LightColorScheme = lightColorScheme(
     secondary = Secondary,
     onSecondary = OnSurface,
 
-    background = White,
+    background = Background,
     onBackground = OnSurface,
 
     surface = White,
     onSurface = OnSurface,
     onSurfaceVariant = OnSurfaceVariant,
+    surfaceContainerLow = CardContainer,
     surfaceContainer = SurfaceContainer,
 
     outline = Outline,

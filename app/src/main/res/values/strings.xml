@@ -1,3 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">vk_edu_kotlin_hw3</string>
+    <string name="content_locale" translatable="false">ru</string>
+
+    <string name="tab_home">Главная</string>
+    <string name="tab_routes">Маршруты</string>
+    <string name="tab_create">Создать маршрут</string>
+    <string name="tab_saved">Сохранённое</string>
+    <string name="tab_profile">Профиль</string>
+
+    <string name="action_back">Назад</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_open_route">Посмотреть маршрут</string>
+
+    <string name="state_loading">Загрузка</string>
+    <string name="state_error_title">Не удалось загрузить данные</string>
+    <string name="state_error_description">Проверьте подключение и попробуйте ещё раз</string>
+
+    <string name="routes_title">Маршруты</string>
+    <string name="routes_search_hint">Введите маршрут</string>
+    <string name="routes_recommended">Рекомендуем</string>
+    <string name="routes_matching">Подходящие маршруты</string>
+    <string name="routes_empty_title">Маршрутов нет</string>
+    <string name="routes_empty_description">Здесь появятся маршруты, когда их добавят</string>
+    <string name="routes_not_found_description">Измените запрос или сбросьте фильтры</string>
+    <string name="route_metrics">%1$s  ·  %2$s  ·  %3$s</string>
+    <string name="route_stops">{0, plural, one {# остановка} few {# остановки} many {# остановок} other {# остановки}}</string>
+    <string name="route_distance">{0, number, #.#} км</string>
+
+    <string name="walk_badge">Совместная прогулка</string>
+    <string name="walk_participants">Участники: %1$d из %2$d</string>
+    <string name="walk_date_pattern" translatable="false">EEEE, HH:mm</string>
+
+    <string name="duration_minutes">{0, number} мин</string>
+    <string name="duration_hours">{0, plural, one {# час} few {# часа} many {# часов} other {# часа}}</string>
+    <string name="duration_hours_minutes">{0, number} ч {1, number} мин</string>
+
+    <string name="filters_title">Фильтры</string>
+    <string name="filters_city">Город</string>
+    <string name="filters_city_hint">Введите город</string>
+    <string name="filters_theme">Тематика</string>
+    <string name="filters_duration">Длительность</string>
+    <string name="filters_transport">Передвижение</string>
+    <string name="filters_reset">Сбросить</string>
+    <string name="filters_apply">Показать маршруты</string>
+    <string name="filters_matches">{0, plural, =0 {Нет подходящих маршрутов} one {Подходит # маршрут} few {Подходят # маршрута} many {Подходят # маршрутов} other {Подходят # маршрута}}</string>
+    <string name="filters_empty_title">Фильтров пока нет</string>
+    <string name="filters_empty_description">Попробуйте загрузить их ещё раз</string>
+    <string name="duration_up_to_hour">До 1 часа</string>
+    <string name="duration_one_hour">1 час</string>
+    <string name="duration_two_hours">2 часа</string>
+    <string name="duration_one_to_two_hours">1–2 часа</string>
+    <string name="duration_three_hours_and_more">3+ часов</string>
 </resources>

@@ -17,15 +17,19 @@ interface FilterCache {
 
 class SharedPreferencesFilterCache(context: Context) : FilterCache {
     private val prefs =
-        context.applicationContext.getSharedPreferences("route_filters", Context.MODE_PRIVATE)
+        context.applicationContext.getSharedPreferences(PREFERENCE_NAME, Context.MODE_PRIVATE)
     private val gson = Gson()
-    override fun read(): CachedFilters? = prefs.getString("data", null)
+    override fun read(): CachedFilters? = prefs.getString(KEY_FILTERS, null)
         ?.let { runCatching { gson.fromJson(it, CachedFilters::class.java) }.getOrNull() }
 
     override fun write(value: CachedFilters) {
-        prefs.edit().putString("data", gson.toJson(value)).apply()
+        prefs.edit().putString(KEY_FILTERS, gson.toJson(value)).apply()
     }
 
+    private companion object {
+        const val PREFERENCE_NAME = "route_filters"
+        const val KEY_FILTERS = "data"
+    }
 }
 
 class FiltersRepository(

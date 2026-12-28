@@ -4,12 +4,10 @@ import com.vasko.vastur.domain.model.Route
 import com.vasko.vastur.domain.model.RouteCriteria
 import com.vasko.vastur.domain.model.RouteFilter
 import com.vasko.vastur.domain.model.Walk
-import com.vasko.vastur.domain.model.search
-import com.vasko.vastur.presentation.veiwmodel.FiltersUiState
-import com.vasko.vastur.presentation.veiwmodel.RoutesUiState
 import java.time.LocalDateTime
+import java.time.format.DateTimeParseException
 
-private const val METERS_IN_KILOMETER = 1000.0
+internal const val METERS_IN_KILOMETER = 1000.0
 
 sealed interface RouteListItem {
     val key: String
@@ -54,34 +52,31 @@ sealed interface RoutesContent {
 fun buildRoutesContent(
     routesState: RoutesUiState,
     filtersState: FiltersUiState,
-    walksState: WalksUiState,
     criteria: RouteCriteria,
-    query: String
+    query: String,
+    walksState: WalksUiState? = null
 ): RoutesContent {
-    if (
-        routesState is RoutesUiState.Error ||
-        filtersState is FiltersUiState.Error ||
-        walksState is WalksUiState.Error
-    ) return RoutesContent.Error
-    if (routesState is RoutesUiState.Empty) return RoutesContent.Empty(isFiltered = false)
-    if (
-        routesState !is RoutesUiState.Success ||
-        filtersState !is FiltersUiState.Success ||
-        walksState !is WalksUiState.Success
-    ) return RoutesContent.Loading
-
-    val routes = routesState.routes.search(criteria, query)
+    val search = CatalogSearch(query, criteria)
+    val catalog = when (routesState) {
+        RoutesUiState.Loading -> return RoutesContent.Loading
+        RoutesUiState.Error -> return RoutesContent.Error
+        RoutesUiState.Empty -> return RoutesContent.Empty(isFiltered = search.isFiltered)
+        is RoutesUiState.Success -> routesState.routes
+    }
+    if (catalog.isEmpty()) return RoutesContent.Empty(isFiltered = search.isFiltered)
+    val routes = search.matchingRoutes(catalog)
     if (routes.isEmpty()) return RoutesContent.Empty(isFiltered = true)
 
-    val isFiltered = !criteria.isEmpty || query.isNotBlank()
-    val filtersById = filtersState.filters.associateBy(RouteFilter::id)
-    val walksByRoute = walksState.walks.groupBy(Walk::routeId)
+    val filtersById = (filtersState as? FiltersUiState.Success)?.filters.orEmpty()
+        .associateBy(RouteFilter::id)
+    val walksByRoute = (walksState as? WalksUiState.Success)?.walks.orEmpty()
+        .groupBy(Walk::routeId)
     return RoutesContent.Success(
         items = routes.flatMap { route ->
             listOf(route.toCard(filtersById)) +
-                walksByRoute[route.id].orEmpty().map { it.toCard(route) }
+                    walksByRoute[route.id].orEmpty().mapNotNull { it.toCard(route) }
         },
-        isFiltered = isFiltered
+        isFiltered = search.isFiltered
     )
 }
 
@@ -95,12 +90,19 @@ private fun Route.toCard(filtersById: Map<Int, RouteFilter>) = RouteCardUi(
     distanceKilometers = metrics.distanceMeters / METERS_IN_KILOMETER
 )
 
-private fun Walk.toCard(route: Route) = WalkCardUi(
-    walkId = id,
-    routeId = route.id,
-    title = route.name,
-    participantsCount = participantsCount,
-    participantsLimit = participantsLimit,
-    meetingPlace = meetingPlace,
-    startsAt = LocalDateTime.parse(startsAt)
-)
+private fun Walk.toCard(route: Route): WalkCardUi? {
+    val date = try {
+        LocalDateTime.parse(startsAt)
+    } catch (_: DateTimeParseException) {
+        return null
+    }
+    return WalkCardUi(
+        walkId = id,
+        routeId = route.id,
+        title = route.name,
+        participantsCount = participantsCount,
+        participantsLimit = participantsLimit,
+        meetingPlace = meetingPlace,
+        startsAt = date
+    )
+}

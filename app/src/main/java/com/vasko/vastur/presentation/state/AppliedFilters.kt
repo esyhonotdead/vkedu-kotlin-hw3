@@ -5,7 +5,6 @@ import com.vasko.vastur.R
 import com.vasko.vastur.domain.model.RouteCriteria
 import com.vasko.vastur.domain.model.RouteDuration
 import com.vasko.vastur.domain.model.RouteFilterType
-import com.vasko.vastur.presentation.veiwmodel.FiltersUiState
 
 data class AppliedFilters(
     val city: String,

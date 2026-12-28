@@ -4,7 +4,6 @@ import android.content.res.Configuration
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -39,43 +38,38 @@ import com.vasko.vastur.domain.model.RouteCriteria
 import com.vasko.vastur.domain.model.RouteDuration
 import com.vasko.vastur.domain.model.RouteFilter
 import com.vasko.vastur.domain.model.RouteFilterType
-import com.vasko.vastur.domain.model.search
 import com.vasko.vastur.domain.model.toggle
 import com.vasko.vastur.presentation.navigation.RouteCriteriaSaver
+import com.vasko.vastur.presentation.state.FiltersUiState
+import com.vasko.vastur.presentation.state.RoutesUiState
 import com.vasko.vastur.presentation.state.label
 import com.vasko.vastur.presentation.ui.components.AppTextField
 import com.vasko.vastur.presentation.ui.components.CompactTouchLayout
 import com.vasko.vastur.presentation.ui.components.LoadingState
-import com.vasko.vastur.presentation.ui.components.MessageState
 import com.vasko.vastur.presentation.ui.components.PrimaryButton
 import com.vasko.vastur.presentation.ui.components.SecondaryButton
-import com.vasko.vastur.presentation.ui.components.formattedString
+import com.vasko.vastur.presentation.ui.components.routes.CatalogNotice
+import com.vasko.vastur.presentation.ui.components.routes.FiltersNotice
+import com.vasko.vastur.presentation.ui.format.formattedString
 import com.vasko.vastur.presentation.ui.theme.Dimens
-import com.vasko.vastur.presentation.ui.theme.White
-import com.vasko.vastur.presentation.veiwmodel.FiltersUiState
-import com.vasko.vastur.presentation.veiwmodel.FiltersViewModel
-import com.vasko.vastur.presentation.veiwmodel.RoutesUiState
-import com.vasko.vastur.presentation.veiwmodel.RoutesViewModel
+import com.vasko.vastur.presentation.viewmodel.FiltersViewModel
+import com.vasko.vastur.presentation.viewmodel.RoutesViewModel
 
 @Composable
 fun FiltersRoute(
-    initialCriteria: RouteCriteria?,
     filtersViewModel: FiltersViewModel,
     routesViewModel: RoutesViewModel,
     onBackClick: () -> Unit,
-    onApply: (RouteCriteria) -> Unit
+    onApply: () -> Unit
 ) {
-    val filtersState by filtersViewModel.state.collectAsStateWithLifecycle()
+    val filtersState by filtersViewModel.uiState.collectAsStateWithLifecycle()
     val routesState by routesViewModel.uiState.collectAsStateWithLifecycle()
+    val search by routesViewModel.search.collectAsStateWithLifecycle()
     var criteria by rememberSaveable(stateSaver = RouteCriteriaSaver) {
-        mutableStateOf(initialCriteria ?: RouteCriteria())
+        mutableStateOf(search.criteria)
     }
-    val matchesCount = remember(routesState, criteria) {
-        when (val state = routesState) {
-            is RoutesUiState.Success -> state.routes.search(criteria).size
-            RoutesUiState.Empty -> 0
-            RoutesUiState.Loading, RoutesUiState.Error -> null
-        }
+    val matchesCount = remember(routesState, criteria, search.query) {
+        search.copy(criteria = criteria).countMatches(routesState)
     }
 
     FiltersScreen(
@@ -85,7 +79,12 @@ fun FiltersRoute(
         onCriteriaChange = { criteria = it },
         onBackClick = onBackClick,
         onResetClick = { criteria = RouteCriteria() },
-        onApplyClick = { onApply(criteria) },
+        onApplyClick = {
+            routesViewModel.applyFilters(criteria)
+            onApply()
+        },
+        routesState = routesState,
+        onRetryRoutes = routesViewModel::loadRoutes,
         onRetry = { filtersViewModel.loadFilters(forceRefresh = true) }
     )
 }
@@ -100,52 +99,31 @@ fun FiltersScreen(
     onResetClick: () -> Unit,
     onApplyClick: () -> Unit,
     onRetry: () -> Unit,
+    routesState: RoutesUiState,
+    onRetryRoutes: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         FiltersHeader(onBackClick = onBackClick)
-        when (state) {
-            FiltersUiState.Loading -> CenteredState { LoadingState() }
+        FiltersContent(
+            filters = (state as? FiltersUiState.Success)?.filters.orEmpty(),
+            criteria = criteria,
+            matchesCount = matchesCount,
+            onCriteriaChange = onCriteriaChange,
+            onResetClick = onResetClick,
+            onApplyClick = onApplyClick,
+            notices = {
+                if (state == FiltersUiState.Loading) LoadingState()
+                FiltersNotice(state, onRetry)
+                when {
+                    routesState == RoutesUiState.Error ->
+                        CatalogNotice(R.string.filters_count_unavailable, onRetryRoutes)
 
-            FiltersUiState.Error -> CenteredState {
-                MessageState(
-                    title = stringResource(R.string.state_error_title),
-                    description = stringResource(R.string.state_error_description),
-                    onRetry = onRetry
-                )
-            }
-
-            is FiltersUiState.Success -> if (state.filters.isEmpty()) {
-                CenteredState {
-                    MessageState(
-                        title = stringResource(R.string.filters_empty_title),
-                        description = stringResource(R.string.filters_empty_description),
-                        onRetry = onRetry
-                    )
+                    routesState is RoutesUiState.Success && routesState.isStale ->
+                        CatalogNotice(R.string.routes_stale, onRetryRoutes)
                 }
-            } else {
-                FiltersContent(
-                    filters = state.filters,
-                    criteria = criteria,
-                    matchesCount = matchesCount,
-                    onCriteriaChange = onCriteriaChange,
-                    onResetClick = onResetClick,
-                    onApplyClick = onApplyClick
-                )
             }
-        }
-    }
-}
-
-@Composable
-private fun CenteredState(content: @Composable () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        contentAlignment = Alignment.Center
-    ) {
-        content()
+        )
     }
 }
 
@@ -183,7 +161,8 @@ private fun FiltersContent(
     matchesCount: Int?,
     onCriteriaChange: (RouteCriteria) -> Unit,
     onResetClick: () -> Unit,
-    onApplyClick: () -> Unit
+    onApplyClick: () -> Unit,
+    notices: @Composable () -> Unit
 ) {
     val isLandscape =
         LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -193,7 +172,7 @@ private fun FiltersContent(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
-            FilterSections(filters, criteria, onCriteriaChange)
+            FilterSections(filters, criteria, onCriteriaChange, notices)
             FilterActions(matchesCount, onResetClick, onApplyClick)
         }
     } else {
@@ -202,6 +181,7 @@ private fun FiltersContent(
                 filters = filters,
                 criteria = criteria,
                 onCriteriaChange = onCriteriaChange,
+                notices = notices,
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
@@ -216,6 +196,7 @@ private fun FilterSections(
     filters: List<RouteFilter>,
     criteria: RouteCriteria,
     onCriteriaChange: (RouteCriteria) -> Unit,
+    notices: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val themes = remember(filters) { filters.filter { it.type == RouteFilterType.THEME } }
@@ -233,6 +214,7 @@ private fun FilterSections(
                 placeholder = stringResource(R.string.filters_city_hint)
             )
         }
+        notices()
         if (themes.isNotEmpty()) {
             ChipSection(
                 title = R.string.filters_theme,
@@ -316,7 +298,7 @@ private fun FilterOption(text: String, selected: Boolean, onClick: () -> Unit) {
             } else {
                 MaterialTheme.colorScheme.surface
             },
-            contentColor = if (selected) White else MaterialTheme.colorScheme.onSurface,
+            contentColor = if (selected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface,
             border = BorderStroke(Dimens.BorderWidthThick, MaterialTheme.colorScheme.secondary)
         ) {
             Text(

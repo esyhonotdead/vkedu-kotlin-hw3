@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="home_photo_route_id">2</integer>
+    <integer name="home_featured_route_id">1</integer>
+
+    <integer name="home_photo_likes">124</integer>
+    <integer name="home_photo_comments">12</integer>
+    <integer name="home_walk_likes">32</integer>
+    <integer name="home_walk_comments">2</integer>
+    <integer name="home_route_likes">1000</integer>
+    <integer name="home_route_comments">202</integer>
+</resources>

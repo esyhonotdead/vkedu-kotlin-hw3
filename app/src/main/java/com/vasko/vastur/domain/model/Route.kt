@@ -1,6 +1,9 @@
 package com.vasko.vastur.domain.model
 
-data class RouteMetrics(val durationMinutes: Int, val distanceMeters: Int)
+data class RouteMetrics(
+    val durationMinutes: Int,
+    val distanceMeters: Int
+)
 
 data class Stops(
     val id: Int,

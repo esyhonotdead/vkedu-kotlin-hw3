@@ -20,11 +20,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,11 +32,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vasko.vastur.R
-import com.vasko.vastur.domain.model.RouteCriteria
 import com.vasko.vastur.presentation.state.AppliedFilters
 import com.vasko.vastur.presentation.state.RouteCardUi
 import com.vasko.vastur.presentation.state.RouteListItem
 import com.vasko.vastur.presentation.state.RoutesContent
+import com.vasko.vastur.presentation.state.RoutesUiState
 import com.vasko.vastur.presentation.state.WalkCardUi
 import com.vasko.vastur.presentation.state.buildAppliedFilters
 import com.vasko.vastur.presentation.state.buildRoutesContent
@@ -46,13 +44,13 @@ import com.vasko.vastur.presentation.state.label
 import com.vasko.vastur.presentation.ui.components.AppTextField
 import com.vasko.vastur.presentation.ui.components.LoadingState
 import com.vasko.vastur.presentation.ui.components.MessageState
-import com.vasko.vastur.presentation.ui.components.RouteCard
-import com.vasko.vastur.presentation.ui.components.WalkCard
+import com.vasko.vastur.presentation.ui.components.routes.CatalogNotice
+import com.vasko.vastur.presentation.ui.components.routes.FiltersNotice
+import com.vasko.vastur.presentation.ui.components.routes.RouteCard
+import com.vasko.vastur.presentation.ui.components.routes.WalkCard
 import com.vasko.vastur.presentation.ui.theme.Dimens
-import com.vasko.vastur.presentation.ui.theme.White
-import com.vasko.vastur.presentation.veiwmodel.FiltersViewModel
-import com.vasko.vastur.presentation.veiwmodel.RoutesViewModel
-import com.vasko.vastur.presentation.veiwmodel.WalksViewModel
+import com.vasko.vastur.presentation.viewmodel.FiltersViewModel
+import com.vasko.vastur.presentation.viewmodel.RoutesViewModel
 
 private enum class RoutesSection {
     HEADER,
@@ -64,19 +62,20 @@ private enum class RoutesSection {
 
 @Composable
 fun RoutesRoute(
-    criteria: RouteCriteria,
     routesViewModel: RoutesViewModel,
     filtersViewModel: FiltersViewModel,
-    walksViewModel: WalksViewModel,
     onFiltersClick: () -> Unit,
     onRouteClick: (Int) -> Unit
 ) {
-    val routesState by routesViewModel.uiState.collectAsStateWithLifecycle()
-    val filtersState by filtersViewModel.state.collectAsStateWithLifecycle()
-    val walksState by walksViewModel.state.collectAsStateWithLifecycle()
-    var query by rememberSaveable { mutableStateOf("") }
-    val content = remember(routesState, filtersState, walksState, criteria, query) {
-        buildRoutesContent(routesState, filtersState, walksState, criteria, query)
+    val routesState by routesViewModel.searchSource.collectAsStateWithLifecycle()
+    val filtersState by filtersViewModel.uiState.collectAsStateWithLifecycle()
+    val search by routesViewModel.search.collectAsStateWithLifecycle()
+    LaunchedEffect(routesViewModel, filtersState) {
+        routesViewModel.updateSearchFilters(filtersState)
+    }
+    val (query, criteria) = search
+    val content = remember(routesState, filtersState, criteria, query) {
+        buildRoutesContent(routesState, filtersState, criteria, query)
     }
     val appliedFilters = remember(filtersState, criteria) {
         buildAppliedFilters(filtersState, criteria)
@@ -86,13 +85,18 @@ fun RoutesRoute(
         query = query,
         appliedFilters = appliedFilters,
         content = content,
-        onQueryChange = { query = it },
+        onQueryChange = routesViewModel::updateQuery,
         onFiltersClick = onFiltersClick,
         onRouteClick = onRouteClick,
-        onRetry = {
-            routesViewModel.loadRoutes()
-            filtersViewModel.loadFilters(forceRefresh = true)
-            walksViewModel.loadWalks()
+        onRetry = routesViewModel::retrySearch,
+        notices = {
+            val catalog = routesState
+            if (catalog is RoutesUiState.Success) {
+                if (catalog.isStale) {
+                    CatalogNotice(R.string.routes_stale, routesViewModel::retrySearch)
+                }
+                FiltersNotice(filtersState) { filtersViewModel.loadFilters(forceRefresh = true) }
+            }
         }
     )
 }
@@ -106,7 +110,8 @@ fun RoutesScreen(
     onFiltersClick: () -> Unit,
     onRouteClick: (Int) -> Unit,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    notices: @Composable () -> Unit = {}
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(Dimens.CardMinWidth),
@@ -120,12 +125,15 @@ fun RoutesScreen(
         horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMedium)
     ) {
         fullWidthItem(RoutesSection.HEADER) {
-            RoutesHeader(
-                query = query,
-                appliedFilters = appliedFilters,
-                onQueryChange = onQueryChange,
-                onFiltersClick = onFiltersClick
-            )
+            Column {
+                RoutesHeader(
+                    query = query,
+                    appliedFilters = appliedFilters,
+                    onQueryChange = onQueryChange,
+                    onFiltersClick = onFiltersClick
+                )
+                notices()
+            }
         }
         when (content) {
             RoutesContent.Loading -> fullWidthItem(RoutesSection.LOADING) { LoadingState() }
@@ -282,8 +290,8 @@ private fun FiltersButton(onClick: () -> Unit) {
 @Composable
 private fun AppliedFilterChips(filters: AppliedFilters, modifier: Modifier = Modifier) {
     val labels = filters.themes +
-        filters.durations.map { stringResource(it.label) } +
-        filters.transports
+            filters.durations.map { stringResource(it.label) } +
+            filters.transports
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall),
@@ -293,7 +301,7 @@ private fun AppliedFilterChips(filters: AppliedFilters, modifier: Modifier = Mod
             Surface(
                 shape = RoundedCornerShape(Dimens.CornerRadiusSmall),
                 color = MaterialTheme.colorScheme.secondary,
-                contentColor = White
+                contentColor = MaterialTheme.colorScheme.onSecondary
             ) {
                 Text(
                     text = label,

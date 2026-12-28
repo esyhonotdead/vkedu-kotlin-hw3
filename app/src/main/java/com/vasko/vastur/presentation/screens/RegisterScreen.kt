@@ -1,8 +1,11 @@
 package com.vasko.vastur.presentation.screens
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -10,26 +13,29 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
 import com.vasko.vastur.R
-import com.vasko.vastur.presentation.components.AuthTextField
-import com.vasko.vastur.presentation.ui.theme.*
+import com.vasko.vastur.presentation.ui.components.auth.AuthHeader
+import com.vasko.vastur.presentation.ui.components.auth.AuthModifiers
+import com.vasko.vastur.presentation.ui.components.auth.AuthTextField
+import com.vasko.vastur.presentation.ui.theme.Dimens
+import com.vasko.vastur.presentation.ui.theme.terms
 
 @Composable
 fun RegisterScreen(
-    navController: NavController
+    onBack: () -> Unit
 ) {
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -42,71 +48,17 @@ fun RegisterScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = Dimens.SpacingLarge)
     ) {
-        Spacer(
-            modifier = Modifier.height(
-                Dimens.SpacingExtraLarge + Dimens.SpacingSmall
-            )
-        )
-
-        Text(
-            text = stringResource(R.string.auth_back_with_arrow),
-            style = MaterialTheme.typography.headlineMedium,
-            color = OnSurface,
-            modifier = Modifier.clickable {
-                navController.popBackStack()
-            }
-        )
-
-        Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
-
-        Box(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column {
-                Text(
-                    text = stringResource(R.string.auth_register),
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = OnSurface
-                )
-
-                Spacer(
-                    modifier = Modifier.height(
-                        Dimens.SpacingSmall + Dimens.SpacingVerySmall
-                    )
-                )
-
-                Text(
-                    text = stringResource(R.string.auth_register_description),
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        lineHeight = 19.sp
-                    ),
-                    color = OnSurface
-                )
-            }
-
-            Image(
-                painter = painterResource(id = R.drawable.shine),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(
-                        width = RegisterIllustrationSize.Width,
-                        height = RegisterIllustrationSize.Height
-                    )
-                    .align(Alignment.TopEnd)
-                    .offset(y = RegisterIllustrationSize.OffsetY)
-            )
-        }
-
-        Spacer(
-            modifier = Modifier.height(
-                Dimens.SpacingExtraLarge
-            )
+        AuthHeader(
+            title = stringResource(R.string.auth_register),
+            description = stringResource(R.string.auth_register_description),
+            illustrationModifier = AuthModifiers.registerIllustration,
+            onBack = onBack
         )
 
         Text(
             text = stringResource(R.string.auth_name),
             style = MaterialTheme.typography.labelLarge,
-            color = OnSurface
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
@@ -122,7 +74,7 @@ fun RegisterScreen(
         Text(
             text = stringResource(R.string.auth_email),
             style = MaterialTheme.typography.labelLarge,
-            color = OnSurface
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
@@ -131,7 +83,7 @@ fun RegisterScreen(
             value = email,
             onValueChange = { email = it },
             placeholder = stringResource(R.string.auth_email_placeholder),
-            keyboardType = androidx.compose.ui.text.input.KeyboardType.Email
+            keyboardType = KeyboardType.Email
         )
 
         Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
@@ -139,7 +91,7 @@ fun RegisterScreen(
         Text(
             text = stringResource(R.string.auth_password),
             style = MaterialTheme.typography.labelLarge,
-            color = OnSurface
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
@@ -156,7 +108,7 @@ fun RegisterScreen(
         Text(
             text = stringResource(R.string.auth_repeat_password),
             style = MaterialTheme.typography.labelLarge,
-            color = OnSurface
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
@@ -168,23 +120,18 @@ fun RegisterScreen(
             isPassword = true
         )
 
-        Spacer(
-            modifier = Modifier.height(
-                Dimens.SpacingHuge + Dimens.SpacingMedium
-            )
-        )
+        Spacer(modifier = AuthModifiers.termsSpacing)
 
+        val linkStyle = SpanStyle(
+            color = MaterialTheme.colorScheme.secondary,
+            textDecoration = TextDecoration.Underline
+        )
         Text(
             text = buildAnnotatedString {
                 append(stringResource(R.string.auth_terms_prefix))
                 append("\n")
 
-                withStyle(
-                    SpanStyle(
-                        color = Secondary,
-                        textDecoration = TextDecoration.Underline
-                    )
-                ) {
+                withStyle(linkStyle) {
                     append(stringResource(R.string.auth_terms))
                 }
 
@@ -192,19 +139,12 @@ fun RegisterScreen(
                 append(stringResource(R.string.auth_privacy_middle))
                 append("\n")
 
-                withStyle(
-                    SpanStyle(
-                        color = Secondary,
-                        textDecoration = TextDecoration.Underline
-                    )
-                ) {
+                withStyle(linkStyle) {
                     append(stringResource(R.string.auth_privacy))
                 }
             },
-            style = MaterialTheme.typography.bodySmall.copy(
-                lineHeight = 24.sp
-            ),
-            color = OnSurface,
+            style = MaterialTheme.typography.terms,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth()
         )
@@ -220,8 +160,8 @@ fun RegisterScreen(
                 .height(Dimens.ButtonHeight),
             shape = RoundedCornerShape(Dimens.CornerRadiusMedium),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Outline,
-                contentColor = OnSurface
+                containerColor = MaterialTheme.colorScheme.outline,
+                contentColor = MaterialTheme.colorScheme.onSurface
             )
         ) {
             Text(
@@ -232,10 +172,4 @@ fun RegisterScreen(
 
         Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
     }
-}
-
-private object RegisterIllustrationSize {
-    val Width = 48.dp
-    val Height = 54.dp
-    val OffsetY = (-18).dp
 }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="route_not_found_title">Маршрут не найден</string>
+    <string name="route_not_found_description">Возможно, маршрут больше недоступен. Попробуйте ещё раз или вернитесь к списку.</string>
+    <string name="route_highlights_title">Что вас ждёт</string>
+    <string name="route_stops_title">Остановки</string>
+    <string name="route_start_saving">Сохраняем маршрут…</string>
+    <string name="route_active">Маршрут начат</string>
+    <string name="route_start_error">Не удалось сохранить маршрут. Попробуйте ещё раз.</string>
+    <string name="route_bullet" translatable="false">•</string>
+    <string name="route_add_favorite">Добавить в избранное</string>
+    <string name="route_remove_favorite">Удалить из избранного</string>
+    <string name="route_open_map">Открыть карту</string>
+    <string name="route_start">Начать маршрут</string>
+</resources>

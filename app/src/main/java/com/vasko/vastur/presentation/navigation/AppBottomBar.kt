@@ -3,7 +3,9 @@ package com.vasko.vastur.presentation.navigation
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -15,24 +17,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import com.vasko.vastur.R
-import com.vasko.vastur.presentation.ui.components.CompactTouchLayout
 import com.vasko.vastur.presentation.ui.theme.Dimens
-import com.vasko.vastur.presentation.ui.theme.White
 
 enum class AppTab(
     val route: String?,
@@ -66,38 +67,39 @@ fun AppBottomBar(
         border = BorderStroke(Dimens.BorderWidth, MaterialTheme.colorScheme.outline)
     ) {
         Row(
-            modifier = Modifier.padding(vertical = Dimens.SpacingSmall),
+            modifier = Modifier
+                .selectableGroup()
+                .padding(vertical = Dimens.SpacingSmall),
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically
         ) {
             AppTab.entries.forEach { tab ->
                 val isSelected = tab.route != null && tab.route == currentRoute
-                CompactTouchLayout {
-                    IconButton(
-                        onClick = { tab.route?.let(onTabClick) },
-                        enabled = tab.route != null,
-                        modifier = Modifier
-                            .size(Dimens.TabSize)
-                            .semantics { selected = isSelected },
-                        colors = IconButtonDefaults.iconButtonColors(
-                            containerColor = if (isSelected) {
-                                MaterialTheme.colorScheme.secondary
-                            } else {
-                                Color.Transparent
-                            },
-                            contentColor = if (isSelected) {
-                                White
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                Box(
+                    modifier = Modifier
+                        .size(Dimens.TabSize)
+                        .clip(CircleShape)
+                        .background(
+                            if (isSelected) MaterialTheme.colorScheme.secondary else Color.Transparent
                         )
-                    ) {
-                        Icon(
-                            painter = painterResource(tab.icon),
-                            contentDescription = stringResource(tab.label)
-                        )
-                    }
+                        .selectable(
+                            selected = isSelected,
+                            enabled = tab.route != null,
+                            role = Role.Tab,
+                            onClick = { tab.route?.let(onTabClick) }
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(tab.icon),
+                        contentDescription = stringResource(tab.label),
+                        modifier = Modifier.size(Dimens.IconSizeMedium),
+                        tint = when {
+                            isSelected -> MaterialTheme.colorScheme.onSecondary
+                            tab.route == null -> MaterialTheme.colorScheme.outline
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
                 }
             }
         }

@@ -1,7 +1,15 @@
 package com.vasko.vastur.presentation.screens
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -9,69 +17,57 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
 import com.vasko.vastur.R
-import com.vasko.vastur.presentation.components.AuthButton
-import com.vasko.vastur.presentation.components.CatWithMapIllustration
-import com.vasko.vastur.presentation.navigation.AppRoutes
+import com.vasko.vastur.presentation.ui.components.PrimaryButton
+import com.vasko.vastur.presentation.ui.components.SecondaryButton
+import com.vasko.vastur.presentation.ui.components.auth.AuthModifiers
+import com.vasko.vastur.presentation.ui.components.auth.CatWithMapIllustration
 import com.vasko.vastur.presentation.ui.theme.Dimens
-import com.vasko.vastur.presentation.ui.theme.OnSurface
-import com.vasko.vastur.presentation.ui.theme.Outline
-import com.vasko.vastur.presentation.ui.theme.Secondary
 
 @Composable
 fun AuthWelcomeScreen(
-    navController: NavController
+    onLogin: () -> Unit,
+    onRegister: () -> Unit,
+    onContinueAsGuest: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = Dimens.SpacingLarge),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.height(Dimens.WelcomeTopSpacing))
+        Spacer(modifier = AuthModifiers.welcomeTopSpace)
 
         Text(
-            text = stringResource(R.string.auth_app_name),
-            style = MaterialTheme.typography.headlineLarge.copy(
-                fontSize = 36.sp
-            ),
-            color = OnSurface
+            text = stringResource(R.string.brand_name),
+            style = MaterialTheme.typography.displaySmall,
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
 
         CatWithMapIllustration(
-            modifier = Modifier.requiredSize(
-                width = CatWithMapIllustrationSize.Width,
-                height = CatWithMapIllustrationSize.Height
-            )
+            modifier = AuthModifiers.welcomeIllustration
         )
 
         Spacer(modifier = Modifier.height(Dimens.SpacingHuge))
 
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = Dimens.WelcomeButtonsMaxWidth),
+            modifier = AuthModifiers.welcomeButtons,
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)
         ) {
-            AuthButton(
+            PrimaryButton(
                 text = stringResource(R.string.auth_login),
-                onClick = {
-                    navController.navigate(AppRoutes.LOGIN)
-                }
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onLogin
             )
 
-            AuthButton(
+            SecondaryButton(
                 text = stringResource(R.string.auth_register),
-                onClick = {
-                    navController.navigate(AppRoutes.REGISTER)
-                },
-                isPrimary = false
+                onClick = onRegister,
+                modifier = Modifier.fillMaxWidth()
             )
         }
 
@@ -81,10 +77,8 @@ fun AuthWelcomeScreen(
             text = stringResource(R.string.auth_continue_guest),
             style = MaterialTheme.typography.labelLarge,
             textDecoration = TextDecoration.Underline,
-            color = Secondary,
-            modifier = Modifier.clickable {
-                navController.navigate(AppRoutes.HOME)
-            }
+            color = MaterialTheme.colorScheme.secondary,
+            modifier = Modifier.clickable(onClick = onContinueAsGuest)
         )
 
         Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
@@ -92,12 +86,7 @@ fun AuthWelcomeScreen(
         Text(
             text = stringResource(R.string.auth_login_problems),
             style = MaterialTheme.typography.labelLarge,
-            color = Outline
+            color = MaterialTheme.colorScheme.outline
         )
     }
-}
-
-private object CatWithMapIllustrationSize {
-    val Width = 420.dp
-    val Height = 384.dp
 }

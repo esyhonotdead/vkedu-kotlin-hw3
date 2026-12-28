@@ -5,9 +5,8 @@ import com.vasko.vastur.domain.model.RouteCriteria
 import com.vasko.vastur.domain.model.RouteFilter
 import com.vasko.vastur.domain.model.RouteMetrics
 import com.vasko.vastur.domain.model.Walk
-import com.vasko.vastur.presentation.veiwmodel.FiltersUiState
-import com.vasko.vastur.presentation.veiwmodel.RoutesUiState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RoutesContentTest {
@@ -16,15 +15,54 @@ class RoutesContentTest {
     private val walks = WalksUiState.Success(listOf(Walk(7, 1, 3, 6, "Парк", "2027-01-02T14:00")))
 
     @Test
-    fun content_waitsForEverySource() {
-        assertEquals(RoutesContent.Loading, build(routesState = RoutesUiState.Loading))
-        assertEquals(RoutesContent.Loading, build(walksState = WalksUiState.Loading))
+    fun content_withoutWalksSourceShowsOnlyRoutes() {
+        val content = buildRoutesContent(routes, filters, RouteCriteria(), "")
+        val items = (content as RoutesContent.Success).items
+        assertEquals(routes.routes.size, items.size)
+        assertTrue(items.all { it is RouteCardUi })
     }
 
     @Test
-    fun content_showsErrorWhenAnySourceFails() {
-        assertEquals(RoutesContent.Error, build(filtersState = FiltersUiState.Error))
+    fun content_onlyRoutesBlockCatalog() {
+        assertEquals(RoutesContent.Loading, build(routesState = RoutesUiState.Loading))
         assertEquals(RoutesContent.Error, build(routesState = RoutesUiState.Error))
+        for (walksState in listOf(WalksUiState.Loading, WalksUiState.Error)) {
+            val content = build(walksState = walksState) as RoutesContent.Success
+            assertEquals(500, content.items.size)
+            assertTrue(content.items.all { it is RouteCardUi })
+        }
+    }
+
+    @Test
+    fun content_missingFiltersStillShowsMatchingRoutesAndWalks() {
+        for (state in listOf(FiltersUiState.Loading, FiltersUiState.Error)) {
+            val content = build(
+                filtersState = state,
+                criteria = RouteCriteria(themeIds = setOf(1))
+            ) as RoutesContent.Success
+            assertEquals(501, content.items.size)
+            assertTrue((content.items.first() as RouteCardUi).themes.isEmpty())
+        }
+    }
+
+    @Test
+    fun content_invalidWalkDateDoesNotHideOtherCards() {
+        val invalid = walks.walks.single().copy(id = 99, startsAt = "invalid")
+        val content = build(walksState = WalksUiState.Success(walks.walks + invalid))
+        assertEquals(501, (content as RoutesContent.Success).items.size)
+    }
+
+    @Test
+    fun countMatches_usesDraftAndQueryWithoutCountingWalks() {
+        val catalog = RoutesUiState.Success(listOf(route(1), route(2)))
+        val search = CatalogSearch(" маршрут 1 ", RouteCriteria(city = "моск"))
+        val content = build(catalog, criteria = search.criteria, query = search.query)
+        assertEquals(2, (content as RoutesContent.Success).items.size)
+        assertEquals(1, search.countMatches(catalog))
+        assertEquals(0, search.copy(criteria = RouteCriteria(city = "Омск")).countMatches(catalog))
+        assertEquals(null, search.countMatches(RoutesUiState.Loading))
+        assertEquals(null, search.countMatches(RoutesUiState.Error))
+        assertEquals(0, search.countMatches(RoutesUiState.Empty))
     }
 
     @Test
@@ -90,7 +128,7 @@ class RoutesContentTest {
         walksState: WalksUiState = walks,
         criteria: RouteCriteria = RouteCriteria(),
         query: String = ""
-    ) = buildRoutesContent(routesState, filtersState, walksState, criteria, query)
+    ) = buildRoutesContent(routesState, filtersState, criteria, query, walksState)
 
     private fun route(id: Int) = Route(
         id, "Маршрут $id", "Москва", "", "", listOf(1), 6,

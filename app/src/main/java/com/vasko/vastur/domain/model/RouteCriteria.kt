@@ -19,9 +19,9 @@ data class RouteCriteria(
 
     fun matches(route: Route): Boolean =
         route.city.contains(city.trim(), ignoreCase = true) &&
-            (themeIds.isEmpty() || route.categoryIds.any { it in themeIds }) &&
-            (durations.isEmpty() || durations.any { route.metrics.durationMinutes in it.minutes }) &&
-            (transportIds.isEmpty() || route.transportTypeId in transportIds)
+                (themeIds.isEmpty() || route.categoryIds.any { it in themeIds }) &&
+                (durations.isEmpty() || durations.any { route.metrics.durationMinutes in it.minutes }) &&
+                (transportIds.isEmpty() || route.transportTypeId in transportIds)
 }
 
 fun List<Route>.search(criteria: RouteCriteria, query: String = ""): List<Route> =

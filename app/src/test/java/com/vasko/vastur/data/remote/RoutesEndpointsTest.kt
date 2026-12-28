@@ -1,16 +1,19 @@
 package com.vasko.vastur.data.remote
 
-
-import com.vasko.vastur.data.repository.CachedFilters
-import com.vasko.vastur.data.repository.FilterCache
-import com.vasko.vastur.data.repository.FiltersRepository
+import androidx.lifecycle.SavedStateHandle
+import com.vasko.vastur.data.cache.CachedFilters
+import com.vasko.vastur.data.cache.FilterCache
+import com.vasko.vastur.data.repository.FiltersRepositoryImpl
 import com.vasko.vastur.data.repository.RoutesRepositoryImpl
 import com.vasko.vastur.domain.model.Route
+import com.vasko.vastur.domain.model.RouteCriteria
+import com.vasko.vastur.domain.model.RouteDuration
 import com.vasko.vastur.domain.model.RouteFilter
 import com.vasko.vastur.domain.model.RouteMetrics
 import com.vasko.vastur.domain.model.Stops
-import com.vasko.vastur.presentation.veiwmodel.RoutesUiState
-import com.vasko.vastur.presentation.veiwmodel.RoutesViewModel
+import com.vasko.vastur.presentation.state.FiltersUiState
+import com.vasko.vastur.presentation.state.RoutesUiState
+import com.vasko.vastur.presentation.viewmodel.RoutesViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -175,7 +178,7 @@ class RoutesEndpointsTest {
     @Test
     fun filters_decodeCacheAndForceRefresh() = runBlocking {
         val cache = MemoryFilterCache();
-        val repo = FiltersRepository(api, cache) { 1000L };
+        val repo = FiltersRepositoryImpl(api, cache) { 1000L };
         val first = repo.getFilters(); assertEquals(
         listOf(RouteFilter(1, "Walk", "transport")),
         first.filters
@@ -192,7 +195,7 @@ class RoutesEndpointsTest {
         responseCode = 500;
         val cached = CachedFilters(listOf(RouteFilter(1, "old", "theme")), 0L);
         val cache = MemoryFilterCache(cached);
-        val result = FiltersRepository(api, cache) { 86400000L }.getFilters(); assertEquals(
+        val result = FiltersRepositoryImpl(api, cache) { 86400000L }.getFilters(); assertEquals(
         cached.items,
         result.filters
     ); assertTrue(result.isStale); assertEquals(
@@ -200,7 +203,7 @@ class RoutesEndpointsTest {
         cache.value
     ); assertRequest("/api/v1/filters"); assertThrows(retrofit2.HttpException::class.java) {
         runBlocking {
-            FiltersRepository(
+            FiltersRepositoryImpl(
                 api,
                 MemoryFilterCache()
             ).getFilters()
@@ -209,26 +212,94 @@ class RoutesEndpointsTest {
     }
 
     @Test
-    fun routesViewModel_searchRetry() = runBlocking {
-        val vm = RoutesViewModel(RoutesRepositoryImpl(api), Dispatchers.Unconfined)
-        withTimeout(5000) { vm.uiState.first { it is RoutesUiState.Success } }
-        assertRequest("/api/v1/routes")
-        vm.searchRoutes(city = " Moscow ", tags = listOf(" history ", " walk "))
-        withTimeout(5000) { vm.uiState.first { it is RoutesUiState.Success } }
-        val request = requests.poll()
-        assertEquals("/api/v1/routes/search", request.url.encodedPath)
-        assertEquals("Moscow", request.url.queryParameter("city"))
-        assertEquals(listOf("history", "walk"), request.url.queryParameterValues("tag"))
-        responseCode = 500
-        vm.loadRoutes()
-        withTimeout(5000) { vm.uiState.first { it is RoutesUiState.Error } }
-        responseCode = 200
-        vm.loadRoutes()
-        withTimeout(5000) { vm.uiState.first { it is RoutesUiState.Success } }
+    fun routesViewModel_restoresSavedQueryAndAppliedFilters() = runBlocking {
+        val handle = SavedStateHandle()
+        val vm = RoutesViewModel(repository, handle, Dispatchers.Unconfined)
+        val criteria = RouteCriteria(
+            city = "Москва",
+            themeIds = setOf(2, 3),
+            transportIds = setOf(4),
+            durations = setOf(RouteDuration.UP_TO_HOUR, RouteDuration.TWO_HOURS)
+        )
+        vm.updateQuery("Прогулка")
+        vm.applyFilters(criteria)
+        val restored = RoutesViewModel(repository, handle, Dispatchers.Unconfined)
+        assertEquals("Прогулка", restored.search.value.query)
+        assertEquals(criteria, restored.search.value.criteria)
+        withTimeout(5000) {
+            vm.uiState.first { it is RoutesUiState.Success }
+            restored.uiState.first { it is RoutesUiState.Success }
+        }
         Unit
     }
 
-    private class MemoryRoutesCache : com.vasko.vastur.data.repository.RoutesCache {
+    @Test
+    fun routesViewModel_searchesByNameCityAndTagsWithoutReplacingCatalog() = runBlocking {
+        val vm = loadedViewModel()
+        val catalog = vm.uiState.value
+        vm.updateSearchFilters(
+            FiltersUiState.Success(
+                listOf(RouteFilter(2, "История", "theme"), RouteFilter(4, "Пешком", "transport")),
+                isStale = false
+            )
+        )
+        vm.updateQuery(" прогул ")
+        vm.applyFilters(
+            RouteCriteria(
+                city = " Москва ",
+                themeIds = setOf(2),
+                transportIds = setOf(4)
+            )
+        )
+        vm.awaitSearch()
+        val url = requests.remove().url
+        assertEquals("/api/v1/routes/search", url.encodedPath)
+        assertEquals("Москва", url.queryParameter("city"))
+        assertEquals("прогул", url.queryParameter("name"))
+        assertEquals(listOf("История", "Пешком"), url.queryParameterValues("tag"))
+        assertEquals(catalog, vm.uiState.value)
+        assertEquals(1, vm.search.value.countMatches(vm.uiState.value))
+
+        vm.updateQuery("")
+        vm.awaitSearch()
+        requests.remove()
+        vm.applyFilters(RouteCriteria(city = "Москва"))
+        vm.awaitSearch()
+        assertRequest("/api/v1/routes/city", mapOf("city" to "Москва"))
+        vm.applyFilters(RouteCriteria())
+        assertEquals(catalog, vm.searchSource.value)
+        assertTrue(requests.isEmpty())
+    }
+
+    @Test
+    fun search_fallsBackOnServerErrorAndRetriesSameRequest() = runBlocking {
+        val vm = loadedViewModel()
+        responseCode = 503
+        vm.applyFilters(RouteCriteria(city = "Москва"))
+        assertTrue(vm.awaitSearch().isStale)
+        assertRequest("/api/v1/routes/city", mapOf("city" to "Москва"))
+        responseCode = 200
+        vm.retrySearch()
+        assertTrue(!vm.awaitSearch().isStale)
+        assertRequest("/api/v1/routes/city", mapOf("city" to "Москва"))
+        responseCode = 400
+        vm.retrySearch()
+        withTimeout(5000) { vm.searchSource.first { it == RoutesUiState.Error } }
+        Unit
+    }
+
+    private suspend fun loadedViewModel(): RoutesViewModel {
+        val vm = RoutesViewModel(repository, SavedStateHandle(), Dispatchers.Unconfined)
+        vm.awaitSearch()
+        assertRequest("/api/v1/routes")
+        return vm
+    }
+
+    private suspend fun RoutesViewModel.awaitSearch(): RoutesUiState.Success = withTimeout(5000) {
+        searchSource.first { it is RoutesUiState.Success } as RoutesUiState.Success
+    }
+
+    private class MemoryRoutesCache : com.vasko.vastur.data.cache.RoutesCache {
         var routes: List<Route>? = null
         var active: Route? = null
         var writeOk = true
@@ -246,13 +317,28 @@ class RoutesEndpointsTest {
     }
 
     @Test
+    fun getRouteById_usesCachedRouteAndFetchesMissingIds() = runBlocking {
+        val cache = MemoryRoutesCache()
+        val repo = RoutesRepositoryImpl(api, cache)
+        val route = checkNotNull(repo.getRouteById(1))
+        assertRequest("/api/v1/routes")
+        assertEquals(1, route.id)
+        assertEquals(route, repo.getRouteById(1))
+        assertTrue(requests.isEmpty())
+        org.junit.Assert.assertNull(repo.getRouteById(2))
+        assertRequest("/api/v1/routes")
+    }
+
+    @Test
     fun routesCache_returnsLastListOffline() = runBlocking {
         val cache = MemoryRoutesCache()
         val repo = RoutesRepositoryImpl(api, cache)
         val fresh = repo.getRoutes()
         assertEquals(fresh, cache.routes)
         failNetwork = true
-        assertEquals(fresh, repo.getRoutes())
+        val cached = repo.getCatalog()
+        assertTrue(cached.isStale)
+        assertEquals(fresh, cached.routes)
         assertThrows(java.io.IOException::class.java) {
             runBlocking { RoutesRepositoryImpl(api, MemoryRoutesCache()).getRoutes() }
         }
@@ -284,4 +370,3 @@ class RoutesEndpointsTest {
         Unit
     }
 }
-

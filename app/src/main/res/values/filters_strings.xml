@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filters_title">Фильтры</string>
+    <string name="filters_city">Город</string>
+    <string name="filters_city_hint">Введите город</string>
+    <string name="filters_theme">Тематика</string>
+    <string name="filters_duration">Длительность</string>
+    <string name="filters_transport">Передвижение</string>
+    <string name="filters_reset">Сбросить</string>
+    <string name="filters_apply">Показать маршруты</string>
+    <string name="filters_matches">{0, plural, =0 {Нет подходящих маршрутов} one {Подходит # маршрут} few {Подходят # маршрута} many {Подходят # маршрутов} other {Подходят # маршрута}}</string>
+    <string name="filters_empty_title">Фильтров пока нет</string>
+    <string name="filters_unavailable">Не удалось загрузить тематики и способы передвижения</string>
+    <string name="filters_stale">Список фильтров может быть устаревшим</string>
+    <string name="filters_count_unavailable">Не удалось подсчитать маршруты</string>
+
+    <string name="duration_up_to_hour">До 1 часа</string>
+    <string name="duration_one_hour">1 час</string>
+    <string name="duration_two_hours">2 часа</string>
+    <string name="duration_one_to_two_hours">1–2 часа</string>
+    <string name="duration_three_hours_and_more">3+ часов</string>
+</resources>

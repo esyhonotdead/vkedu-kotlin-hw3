@@ -32,6 +32,7 @@ import com.vasko.vastur.presentation.screens.HomeRoute
 import com.vasko.vastur.presentation.screens.LoginScreen
 import com.vasko.vastur.presentation.screens.RegisterScreen
 import com.vasko.vastur.presentation.screens.RouteDetailsRoute
+import com.vasko.vastur.presentation.screens.RouteMapRoute
 import com.vasko.vastur.presentation.screens.RoutesRoute
 import com.vasko.vastur.presentation.viewmodel.AppViewModelFactory
 
@@ -45,7 +46,9 @@ object AppRoutes {
     const val FILTERS = "filters"
     const val ROUTE_ID = "routeId"
     const val ROUTE_DETAILS = "routes/{$ROUTE_ID}"
+    const val ROUTE_MAP = "routes/{$ROUTE_ID}/map"
 
+    fun routeMap(id: Int): String = "routes/$id/map"
     fun routeDetails(id: Int): String = "routes/$id"
 }
 
@@ -85,6 +88,7 @@ internal fun AppNavHost(
     val entry by navController.currentBackStackEntryAsState()
     val currentRoute = entry?.destination?.route
 
+    val onMap = currentRoute == AppRoutes.ROUTE_MAP
     val goBack: () -> Unit = { navController.popBackStack() }
     val openDetails: (Int) -> Unit = { id ->
         navController.navigate(AppRoutes.routeDetails(id)) { launchSingleTop = true }
@@ -93,13 +97,13 @@ internal fun AppNavHost(
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
-            if (currentRoute == AppRoutes.HOME || currentRoute == AppRoutes.ROUTES) {
+            if (currentRoute == AppRoutes.HOME || currentRoute == AppRoutes.ROUTES || onMap) {
                 AppBottomBar(
-                    currentRoute = currentRoute,
+                    currentRoute = if (onMap) AppRoutes.ROUTES else currentRoute,
                     onTabClick = { route ->
                         if (route != currentRoute) {
                             navController.navigate(route) {
-                                popUpTo(AppRoutes.HOME) { saveState = true }
+                                popUpTo(AppRoutes.HOME) { saveState = !onMap }
                                 launchSingleTop = true
                                 restoreState = true
                             }
@@ -166,9 +170,28 @@ internal fun AppNavHost(
                     route = AppRoutes.ROUTE_DETAILS,
                     arguments = listOf(navArgument(AppRoutes.ROUTE_ID) { type = NavType.IntType })
                 ) { destination ->
+                    val id = requireNotNull(destination.arguments).getInt(AppRoutes.ROUTE_ID)
                     RouteDetailsRoute(
+                        detailsViewModel = viewModel(destination) { factory.createRouteDetailsViewModel(id) },
+                        onBack = goBack,
+                        onOpenMap = {
+                            navController.navigate(AppRoutes.routeMap(id)) { launchSingleTop = true }
+                        }
+                    )
+                }
+                composable(
+                    route = AppRoutes.ROUTE_MAP,
+                    arguments = listOf(navArgument(AppRoutes.ROUTE_ID) { type = NavType.IntType })
+                ) { destination ->
+                    val id = requireNotNull(destination.arguments).getInt(AppRoutes.ROUTE_ID)
+                    val details = remember(destination) {
+                        navController.getBackStackEntry(AppRoutes.routeDetails(id))
+                    }
+                    RouteMapRoute(
                         factory = factory,
-                        routeId = requireNotNull(destination.arguments).getInt(AppRoutes.ROUTE_ID),
+                        detailsViewModel = viewModel(details) {
+                            factory.createRouteDetailsViewModel(id)
+                        },
                         onBack = goBack
                     )
                 }

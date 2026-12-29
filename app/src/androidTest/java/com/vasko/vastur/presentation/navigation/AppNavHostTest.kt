@@ -134,6 +134,25 @@ class AppNavHostTest {
     }
 
     @Test
+    fun map_opensFromDetailsWithSameIdAndReturns() {
+        enterHome()
+        tab(R.string.tab_routes).performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("Сердце Петербурга")
+        waitForText(R.string.action_open_route)
+        text(R.string.action_open_route).performClick()
+        waitForText(R.string.route_open_map)
+        text(R.string.route_open_map).performClick()
+        assertRoute(AppRoutes.ROUTE_MAP)
+        compose.runOnIdle {
+            assertEquals(4, navController.currentBackStackEntry?.arguments?.getInt(AppRoutes.ROUTE_ID))
+        }
+        text(R.string.map_title).assertExists()
+        tab(R.string.tab_routes).assertIsSelected()
+        back()
+        assertDetails(4)
+    }
+
+    @Test
     fun home_routePostOpensDetailsAndReturnsToFeed() {
         enterHome()
         compose.onAllNodes(hasScrollToIndexAction())[0]

@@ -32,6 +32,8 @@ class RoutesViewModelTest {
     private val repository = object : RoutesRepository {
         override suspend fun getRoutes() = listOf(route)
         override suspend fun getActiveRoute(): Route? = null
+        override suspend fun currentStopId(): Int? = null
+        override suspend fun saveStopId(id: Int) = Unit
         override suspend fun setActiveRoute(route: Route?) = Unit
         override suspend fun getRoutesByCity(city: String) = error("Unexpected city request")
 

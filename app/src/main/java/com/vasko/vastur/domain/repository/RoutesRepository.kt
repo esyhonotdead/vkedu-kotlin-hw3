@@ -9,6 +9,8 @@ interface RoutesRepository {
     suspend fun getCatalog(): RoutesResult = RoutesResult(getRoutes())
     suspend fun getRouteById(id: Int): Route? = getRoutes().firstOrNull { it.id == id }
     suspend fun getActiveRoute(): Route?
+    suspend fun currentStopId(): Int?
+    suspend fun saveStopId(id: Int)
     suspend fun setActiveRoute(route: Route?)
 
     suspend fun search(request: RouteSearchRequest): List<Route> =

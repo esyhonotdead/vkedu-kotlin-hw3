@@ -8,8 +8,19 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.vasko.vastur.presentation.navigation.AppNavHost
 import com.vasko.vastur.presentation.ui.theme.AppTheme
+import com.yandex.mapkit.MapKitFactory
 
 class MainActivity : ComponentActivity() {
+    override fun onStart() {
+        super.onStart()
+        if (BuildConfig.MAPKIT_API_KEY.isNotBlank()) MapKitFactory.getInstance().onStart()
+    }
+
+    override fun onStop() {
+        if (BuildConfig.MAPKIT_API_KEY.isNotBlank()) MapKitFactory.getInstance().onStop()
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_title">Карта</string>
+    <string name="map_no_key">Для отображения карты нужен ключ Яндекс MapKit</string>
+    <string name="map_invalid_stops">Для построения маршрута нужны хотя бы две разные точки с корректными координатами</string>
+    <string name="map_path_error">Не удалось построить пешеходный маршрут</string>
+    <string name="map_accessibility">Остановки по порядку: %1$s</string>
+</resources>

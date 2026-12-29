@@ -39,7 +39,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vasko.vastur.R
 import com.vasko.vastur.domain.model.Route
 import com.vasko.vastur.domain.model.RouteMetrics
@@ -57,26 +56,22 @@ import com.vasko.vastur.presentation.ui.theme.AppTheme
 import com.vasko.vastur.presentation.ui.theme.Dimens
 import com.vasko.vastur.presentation.ui.theme.bodyRegular
 import com.vasko.vastur.presentation.ui.theme.labelRegular
-import com.vasko.vastur.presentation.viewmodel.AppViewModelFactory
 import com.vasko.vastur.presentation.viewmodel.RouteDetailsViewModel
 
 @Composable
 fun RouteDetailsRoute(
-    factory: AppViewModelFactory,
-    routeId: Int,
+    detailsViewModel: RouteDetailsViewModel,
+    onStarted: () -> Unit,
     onBack: () -> Unit,
     onOpenMap: (() -> Unit)? = null
 ) {
-    val detailsViewModel = viewModel<RouteDetailsViewModel>(key = "route-details-$routeId") {
-        factory.createRouteDetailsViewModel(routeId)
-    }
     val state by detailsViewModel.uiState.collectAsStateWithLifecycle()
 
     RouteDetailsScreen(
         state = state,
         onBack = onBack,
         onRetry = detailsViewModel::retry,
-        onStartRoute = detailsViewModel::startRoute,
+        onStartRoute = { detailsViewModel.startRoute(onStarted) },
         onOpenMap = onOpenMap
     )
 }
@@ -140,26 +135,7 @@ fun RouteDetailsScreen(
                     onClick = onOpenMap
                 )
             }
-            if (state.startStatus == RouteStartStatus.Error) {
-                Text(
-                    text = stringResource(R.string.route_start_error),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
-            val startLabel = when (state.startStatus) {
-                RouteStartStatus.Idle -> R.string.route_start
-                RouteStartStatus.Saving -> R.string.route_start_saving
-                RouteStartStatus.Active -> R.string.route_active
-                RouteStartStatus.Error -> R.string.action_retry
-            }
-            val canStart = state.startStatus == RouteStartStatus.Idle ||
-                    state.startStatus == RouteStartStatus.Error
-            RouteActionButton(
-                text = stringResource(startLabel),
-                outlined = false,
-                onClick = if (canStart) onStartRoute else null
-            )
+            RouteStartButton(state.startStatus, onStartRoute)
         }
     }
 }
@@ -376,7 +352,30 @@ private fun RouteBodyText(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun RouteActionButton(
+internal fun RouteStartButton(status: RouteStartStatus, onStartRoute: () -> Unit) {
+    if (status == RouteStartStatus.Error) {
+        Text(
+            text = stringResource(R.string.route_start_error),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error
+        )
+    }
+    val startLabel = when (status) {
+        RouteStartStatus.Idle -> R.string.route_start
+        RouteStartStatus.Saving -> R.string.route_start_saving
+        RouteStartStatus.Active -> R.string.walk_continue
+        RouteStartStatus.Error -> R.string.action_retry
+    }
+    val canStart = status != RouteStartStatus.Saving
+    RouteActionButton(
+        text = stringResource(startLabel),
+        outlined = false,
+        onClick = if (canStart) onStartRoute else null
+    )
+}
+
+@Composable
+internal fun RouteActionButton(
     text: String,
     outlined: Boolean,
     onClick: (() -> Unit)?

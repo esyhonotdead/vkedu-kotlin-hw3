@@ -36,8 +36,14 @@ class SharedPreferencesRoutesCache(
         }
     }
 
+    override suspend fun currentStopId(): Int? = prefs.getString(KEY_STOP, null)?.toIntOrNull()
+
+    override suspend fun saveStopId(id: Int) = withContext(Dispatchers.IO) {
+        check(prefs.edit().putString(KEY_STOP, id.toString()).commit())
+    }
+
     override suspend fun writeActiveRoute(route: Route?): Boolean = withContext(Dispatchers.IO) {
-        val editor = prefs.edit()
+        val editor = prefs.edit().remove(KEY_STOP)
         if (route == null) editor.remove(KEY_ACTIVE_ROUTE) else editor.putString(
             KEY_ACTIVE_ROUTE,
             gson.toJson(route)
@@ -48,6 +54,7 @@ class SharedPreferencesRoutesCache(
     private companion object {
         const val DEFAULT_PREFERENCE_NAME = "routes_cache"
         const val KEY_ROUTES = "routes"
+        const val KEY_STOP = "active_stop_id"
         const val KEY_ACTIVE_ROUTE = "active_route"
     }
 }

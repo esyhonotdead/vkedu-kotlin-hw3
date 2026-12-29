@@ -134,6 +134,60 @@ class AppNavHostTest {
     }
 
     @Test
+    fun activeWalk_returnsToDetailsAndCanResume() {
+        enterHome()
+        tab(R.string.tab_routes).performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("Сердце Петербурга")
+        waitForText(R.string.action_open_route)
+        text(R.string.action_open_route).performClick()
+        waitForText(R.string.route_start)
+        text(R.string.route_start).performClick()
+        waitForText(R.string.walk_title)
+        assertRoute(AppRoutes.ACTIVE_WALK)
+        tab(R.string.tab_routes).assertDoesNotExist()
+        back()
+        text(R.string.walk_continue).performClick()
+        waitForText(R.string.walk_title)
+        text(R.string.walk_finish).performClick()
+        text(R.string.walk_confirm).assertExists()
+        text(R.string.walk_continue).performClick()
+        assertRoute(AppRoutes.ACTIVE_WALK)
+    }
+
+    @Test
+    fun completedWalk_showsRouteNameAndReturnsHome() {
+        enterHome()
+        compose.runOnIdle { navController.navigate(AppRoutes.routeDetails(4)) }
+        waitForText(R.string.route_start)
+        compose.runOnIdle { navController.navigate(AppRoutes.completedWalk(4)) }
+        waitForText(R.string.walk_completed)
+        compose.onNodeWithText(context.getString(R.string.walk_completed_name, "Сердце Петербурга"))
+            .assertExists()
+        tab(R.string.tab_routes).assertIsSelected()
+        text(R.string.walk_return_home).performClick()
+        assertRoute(AppRoutes.HOME)
+    }
+
+    @Test
+    fun map_opensFromDetailsWithSameIdAndReturns() {
+        enterHome()
+        tab(R.string.tab_routes).performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("Сердце Петербурга")
+        waitForText(R.string.action_open_route)
+        text(R.string.action_open_route).performClick()
+        waitForText(R.string.route_open_map)
+        text(R.string.route_open_map).performClick()
+        assertRoute(AppRoutes.ROUTE_MAP)
+        compose.runOnIdle {
+            assertEquals(4, navController.currentBackStackEntry?.arguments?.getInt(AppRoutes.ROUTE_ID))
+        }
+        text(R.string.map_title).assertExists()
+        tab(R.string.tab_routes).assertIsSelected()
+        back()
+        assertDetails(4)
+    }
+
+    @Test
     fun home_routePostOpensDetailsAndReturnsToFeed() {
         enterHome()
         compose.onAllNodes(hasScrollToIndexAction())[0]
@@ -202,7 +256,9 @@ private class NavigationRoutes(featuredId: Int) : RoutesRepository {
     )
 
     override suspend fun getActiveRoute(): Route? = null
-    override suspend fun setActiveRoute(route: Route?) = error("Unexpected route start")
+    override suspend fun currentStopId(): Int? = null
+    override suspend fun saveStopId(id: Int) = Unit
+    override suspend fun setActiveRoute(route: Route?) = Unit
     override suspend fun getRoutesByCity(city: String) = getRoutes().search(RouteCriteria(city))
     override suspend fun getRoutesByFilter(city: String?, name: String?, tag: List<String>?) =
         getRoutes().search(RouteCriteria(city.orEmpty()), name.orEmpty())

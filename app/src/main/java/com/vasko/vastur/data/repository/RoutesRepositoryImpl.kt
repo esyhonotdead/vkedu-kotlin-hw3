@@ -48,6 +48,9 @@ class RoutesRepositoryImpl(
     }
 
     override suspend fun getActiveRoute(): Route? = cache?.readActiveRoute()
+    override suspend fun currentStopId() = cache?.currentStopId()
+    override suspend fun saveStopId(id: Int) = checkNotNull(cache).saveStopId(id)
+
     override suspend fun setActiveRoute(route: Route?) {
         val store = checkNotNull(cache) { "Routes cache is not configured" }
         check(store.writeActiveRoute(route)) { "Could not save active route" }

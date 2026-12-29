@@ -4,12 +4,14 @@ import com.vasko.vastur.domain.model.FilterResult
 import com.vasko.vastur.domain.model.Route
 import com.vasko.vastur.domain.model.RouteFilter
 import com.vasko.vastur.domain.model.RouteMetrics
+import com.vasko.vastur.domain.model.Stops
 import com.vasko.vastur.domain.repository.FiltersRepository
 import com.vasko.vastur.domain.repository.RoutesRepository
 import com.vasko.vastur.presentation.state.RouteDetailsUiState
 import com.vasko.vastur.presentation.state.RouteStartStatus
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -132,6 +134,22 @@ class RouteDetailsViewModelTest {
         assertEquals(selected, routes.active)
     }
 
+    @Test
+    fun progress_restoresByStopIdAndClearsOnFinish() = runBlocking {
+        val stops = listOf(9, 2, 5).map { Stops(it, "Stop", "", "", "", 55.0, 37.0) }
+        routes.items = listOf(selected.copy(stops = stops))
+        val vm = viewModel()
+        vm.startRoute()
+        vm.advanceStop()
+        assertEquals(2, routes.stopId)
+        val restored = viewModel()
+        assertEquals(1, restored.details().stopIndex)
+        restored.finishRoute()
+        assertNull(routes.active)
+        assertEquals(0, restored.details().stopIndex)
+        assertEquals(RouteStartStatus.Idle, restored.details().startStatus)
+    }
+
     private inner class TestRoutes : RoutesRepository {
         var items = listOf(other, selected)
         var active: Route? = null
@@ -147,6 +165,9 @@ class RouteDetailsViewModelTest {
 
         override suspend fun getActiveRoute(): Route? = active
 
+        var stopId: Int? = null
+        override suspend fun currentStopId() = stopId
+        override suspend fun saveStopId(id: Int) { stopId = id }
         override suspend fun setActiveRoute(route: Route?) {
             writes++
             pendingWrite?.await()

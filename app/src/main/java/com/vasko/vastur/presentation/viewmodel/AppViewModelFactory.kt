@@ -7,9 +7,11 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.vasko.vastur.data.cache.SharedPreferencesFilterCache
 import com.vasko.vastur.data.cache.SharedPreferencesRoutesCache
+import com.vasko.vastur.data.map.YandexWalkingRouter
 import com.vasko.vastur.data.remote.RoutesClient
 import com.vasko.vastur.data.repository.FiltersRepositoryImpl
 import com.vasko.vastur.data.repository.RoutesRepositoryImpl
+import com.vasko.vastur.domain.model.Stops
 import com.vasko.vastur.domain.repository.FiltersRepository
 import com.vasko.vastur.domain.repository.RoutesRepository
 
@@ -25,6 +27,7 @@ class AppViewModelFactory(
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T =
         when (modelClass) {
+            ActiveWalkViewModel::class.java -> ActiveWalkViewModel(YandexWalkingRouter())
             RoutesViewModel::class.java -> RoutesViewModel(
                 routesRepository,
                 extras.createSavedStateHandle()
@@ -33,6 +36,8 @@ class AppViewModelFactory(
             FiltersViewModel::class.java -> FiltersViewModel(filtersRepository)
             else -> throw IllegalArgumentException("Unknown ViewModel: $modelClass")
         } as T
+
+    fun createRouteMapViewModel(stops: List<Stops>) = RouteMapViewModel(stops, YandexWalkingRouter())
 
     fun createRouteDetailsViewModel(routeId: Int) = RouteDetailsViewModel(
         routeId = routeId,

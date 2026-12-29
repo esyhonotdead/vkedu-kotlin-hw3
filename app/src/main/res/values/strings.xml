@@ -1,3 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">vk_edu_kotlin_hw3</string>
+    <string name="brand_name" translatable="false">ВАСЬТУР</string>
+    <string name="content_locale" translatable="false">ru</string>
+
+    <string name="action_back">Назад</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_open_route">Посмотреть маршрут</string>
+
+    <string name="state_loading">Загрузка</string>
+    <string name="local_network_denied">Чтобы обновить маршруты, разрешите доступ к локальной сети в настройках приложения</string>
+    <string name="state_error_title">Не удалось загрузить данные</string>
+    <string name="state_error_description">Проверьте подключение и попробуйте ещё раз</string>
 </resources>

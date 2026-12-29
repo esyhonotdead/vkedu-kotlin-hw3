@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_add_post">Добавить публикацию</string>
+    <string name="home_add_story">Добавить историю</string>
+    <string name="home_story_kolya">Коля</string>
+    <string name="home_post_menu">Меню публикации</string>
+    <string name="home_like">Поставить лайк</string>
+    <string name="home_unlike">Убрать лайк</string>
+    <string name="home_comments">Комментарии</string>
+
+    <string name="home_author_darya">darya.petrova</string>
+    <string name="home_meta_darya">2 часа назад · Москва</string>
+    <string name="home_routes_error">Не удалось загрузить маршруты</string>
+    <string name="home_post_darya">Прогулялась по новому маршруту. Смотрите какая красота!</string>
+
+    <string name="home_author_katerina">katerina.k</string>
+    <string name="home_meta_katerina">7 часов назад · Москва</string>
+    <string name="home_post_katerina">Ищу компанию для прогулки по маршруту «По следам старой Москвы»</string>
+    <string name="home_walk_details">2 января · 14:00 · 3 из 6</string>
+    <string name="home_walk_route">К маршруту</string>
+
+    <string name="home_author_moscow_walks">moscow.walks</string>
+    <string name="home_meta_moscow_walks">1 час назад · Москва</string>
+    <string name="home_post_moscow_walks">Новый маршрут уже на карте!</string>
+    <string name="home_open_route">Открыть маршрут</string>
+    <string name="home_likes_thousand">1к</string>
+</resources>

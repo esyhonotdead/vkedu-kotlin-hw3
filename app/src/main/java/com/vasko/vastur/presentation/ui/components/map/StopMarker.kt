@@ -78,3 +78,24 @@ internal fun PlacemarkMapObject.setStopMarker(
     val anchor = PointF(x * density / bitmap.width, 36f * density / bitmap.height)
     setIcon(ImageProvider.fromBitmap(bitmap), IconStyle().setAnchor(anchor))
 }
+
+internal fun PlacemarkMapObject.setRoundMarker(context: Context, colors: ColorScheme, number: Int?) {
+    val density = context.resources.displayMetrics.density
+    val size = ceil(24 * density).toInt()
+    val bitmap = createBitmap(size, size)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    Canvas(bitmap).withScale(density, density) {
+        paint.color = colors.surface.toArgb()
+        drawCircle(12f, 12f, 10f, paint)
+        paint.color = colors.secondary.toArgb()
+        if (number == null) {
+            drawCircle(12f, 12f, 7f, paint)
+        } else {
+            paint.textAlign = Paint.Align.CENTER
+            paint.textSize = 11f
+            paint.typeface = context.resources.getFont(R.font.unbounded_medium)
+            drawText(number.toString(), 12f, 12f - (paint.ascent() + paint.descent()) / 2f, paint)
+        }
+    }
+    setIcon(ImageProvider.fromBitmap(bitmap))
+}

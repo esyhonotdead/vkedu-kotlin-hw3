@@ -27,6 +27,7 @@ class AppViewModelFactory(
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T =
         when (modelClass) {
+            ActiveWalkViewModel::class.java -> ActiveWalkViewModel(YandexWalkingRouter())
             RoutesViewModel::class.java -> RoutesViewModel(
                 routesRepository,
                 extras.createSavedStateHandle()

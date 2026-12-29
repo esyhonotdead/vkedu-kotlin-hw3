@@ -10,7 +10,8 @@ sealed interface RouteDetailsUiState {
     data class Success(
         val route: Route,
         val themes: List<String>,
-        val startStatus: RouteStartStatus = RouteStartStatus.Idle
+        val startStatus: RouteStartStatus = RouteStartStatus.Idle,
+        val stopIndex: Int = 0
     ) : RouteDetailsUiState
 }
 

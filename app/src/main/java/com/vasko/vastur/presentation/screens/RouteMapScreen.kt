@@ -43,6 +43,7 @@ import com.vasko.vastur.presentation.viewmodel.RouteMapViewModel
 fun RouteMapRoute(
     factory: AppViewModelFactory,
     detailsViewModel: RouteDetailsViewModel,
+    onStarted: () -> Unit,
     onBack: () -> Unit
 ) {
     val state by detailsViewModel.uiState.collectAsStateWithLifecycle()
@@ -75,7 +76,7 @@ fun RouteMapRoute(
                     factory.createRouteMapViewModel(details.route.stops)
                 }
                 val mapState by model.uiState.collectAsStateWithLifecycle()
-                RouteMapScreen(details, mapState, model::retry, detailsViewModel::startRoute)
+                RouteMapScreen(details, mapState, model::retry) { detailsViewModel.startRoute(onStarted) }
             }
         }
     }

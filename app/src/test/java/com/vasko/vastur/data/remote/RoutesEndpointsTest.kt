@@ -310,6 +310,8 @@ class RoutesEndpointsTest {
         }
 
         override suspend fun readActiveRoute(): Route? = active
+        override suspend fun currentStopId(): Int? = null
+        override suspend fun saveStopId(id: Int) = Unit
         override suspend fun writeActiveRoute(route: Route?): Boolean {
             if (writeOk) active = route
             return writeOk

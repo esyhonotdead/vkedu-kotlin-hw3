@@ -66,7 +66,9 @@ class RouteDetailsViewModel(
     private suspend fun loadDetails(): RouteDetailsUiState {
         val route = routesRepository.getRouteById(routeId) ?: return RouteDetailsUiState.NotFound
         val active = routesRepository.getActiveRoute()?.id == route.id
+        val current = if (active) routesRepository.currentStopId() else null
         return RouteDetailsUiState.Success(
+            stopIndex = route.stops.indexOfFirst { it.id == current }.coerceAtLeast(0),
             route = route,
             themes = emptyList(),
             startStatus = if (active) RouteStartStatus.Active else RouteStartStatus.Idle
@@ -83,11 +85,13 @@ class RouteDetailsViewModel(
         emptyMap()
     }
 
-    fun startRoute() {
+    fun startRoute(onStarted: () -> Unit = {}) {
         val details = _uiState.value as? RouteDetailsUiState.Success ?: return
-        if (details.startStatus == RouteStartStatus.Saving ||
-            details.startStatus == RouteStartStatus.Active
-        ) return
+        if (details.startStatus == RouteStartStatus.Saving) return
+        if (details.startStatus == RouteStartStatus.Active) {
+            onStarted()
+            return
+        }
 
         _uiState.value = details.copy(startStatus = RouteStartStatus.Saving)
         viewModelScope.launch(launchContext) {
@@ -102,6 +106,23 @@ class RouteDetailsViewModel(
             _uiState.update { state ->
                 if (state is RouteDetailsUiState.Success) state.copy(startStatus = status) else state
             }
+            if (status == RouteStartStatus.Active) onStarted()
+        }
+    }
+
+    suspend fun advanceStop() {
+        val details = uiState.value as? RouteDetailsUiState.Success ?: return
+        check(details.startStatus == RouteStartStatus.Active)
+        val next = details.stopIndex + 1
+        routesRepository.saveStopId(details.route.stops[next].id)
+        _uiState.update { if (it is RouteDetailsUiState.Success) it.copy(stopIndex = next) else it }
+    }
+
+    suspend fun finishRoute() {
+        routesRepository.setActiveRoute(null)
+        _uiState.update { state ->
+            if (state is RouteDetailsUiState.Success) state.copy(startStatus = RouteStartStatus.Idle, stopIndex = 0)
+            else state
         }
     }
 }

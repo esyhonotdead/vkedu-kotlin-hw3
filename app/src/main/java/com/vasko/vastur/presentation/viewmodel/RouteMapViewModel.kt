@@ -37,31 +37,33 @@ class RouteMapViewModel(
     private fun buildPath() {
         _uiState.value = RouteMapUiState.Loading
         viewModelScope.launch {
-            val path = try {
-                withTimeoutOrNull(TIMEOUT_MS) {
-                    try {
-                        router.pathThrough(points)
-                    } catch (_: IOException) {
-                        // MapKit can reset its network connection during the first map load.
-                        delay(RETRY_DELAY_MS)
-                        router.pathThrough(points)
-                    }
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                null
-            }
-            _uiState.value = if (path != null && path.size >= 2 && path.all { it.isValid }) {
-                RouteMapUiState.Ready(path)
-            } else {
-                RouteMapUiState.Error
-            }
+            _uiState.value = router.buildWalkingPath(points)
         }
     }
+}
 
-    private companion object {
-        const val RETRY_DELAY_MS = 1_000L
-        const val TIMEOUT_MS = 35_000L
+private const val RETRY_DELAY_MS = 1_000L
+private const val TIMEOUT_MS = 35_000L
+
+internal suspend fun WalkingRouter.buildWalkingPath(points: List<RoutePoint>): RouteMapUiState {
+    val path = try {
+        withTimeoutOrNull(TIMEOUT_MS) {
+            try {
+                pathThrough(points)
+            } catch (_: IOException) {
+                // MapKit can reset its network connection during the first map load.
+                delay(RETRY_DELAY_MS)
+                pathThrough(points)
+            }
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+    return if (path != null && path.size >= 2 && path.all { it.isValid }) {
+        RouteMapUiState.Ready(path)
+    } else {
+        RouteMapUiState.Error
     }
 }

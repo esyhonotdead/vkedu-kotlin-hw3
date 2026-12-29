@@ -61,6 +61,7 @@ import com.vasko.vastur.presentation.viewmodel.RouteDetailsViewModel
 @Composable
 fun RouteDetailsRoute(
     detailsViewModel: RouteDetailsViewModel,
+    onStarted: () -> Unit,
     onBack: () -> Unit,
     onOpenMap: (() -> Unit)? = null
 ) {
@@ -70,7 +71,7 @@ fun RouteDetailsRoute(
         state = state,
         onBack = onBack,
         onRetry = detailsViewModel::retry,
-        onStartRoute = detailsViewModel::startRoute,
+        onStartRoute = { detailsViewModel.startRoute(onStarted) },
         onOpenMap = onOpenMap
     )
 }
@@ -362,11 +363,10 @@ internal fun RouteStartButton(status: RouteStartStatus, onStartRoute: () -> Unit
     val startLabel = when (status) {
         RouteStartStatus.Idle -> R.string.route_start
         RouteStartStatus.Saving -> R.string.route_start_saving
-        RouteStartStatus.Active -> R.string.route_active
+        RouteStartStatus.Active -> R.string.walk_continue
         RouteStartStatus.Error -> R.string.action_retry
     }
-    val canStart = status == RouteStartStatus.Idle ||
-            status == RouteStartStatus.Error
+    val canStart = status != RouteStartStatus.Saving
     RouteActionButton(
         text = stringResource(startLabel),
         outlined = false,
@@ -375,7 +375,7 @@ internal fun RouteStartButton(status: RouteStartStatus, onStartRoute: () -> Unit
 }
 
 @Composable
-private fun RouteActionButton(
+internal fun RouteActionButton(
     text: String,
     outlined: Boolean,
     onClick: (() -> Unit)?

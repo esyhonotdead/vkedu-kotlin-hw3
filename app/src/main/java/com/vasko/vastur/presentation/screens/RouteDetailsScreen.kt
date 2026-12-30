@@ -431,34 +431,34 @@ private class RouteDetailsModifiers private constructor() {
     }
 }
 
-@Preview(
-    showBackground = true,
-    widthDp = 412,
-    heightDp = 892,
-)
-@Composable
-private fun RouteDetailsPreview() {
-    val route = Route(
-        id = 1,
-        name = "Прогулка по центру",
-        city = "Москва",
-        imageUrl = "",
-        description = "Пешая прогулка по историческому центру Москвы.",
-        categoryIds = emptyList(),
-        transportTypeId = 6,
-        metrics = RouteMetrics(durationMinutes = 45, distanceMeters = 2400),
-        highlights = listOf("Историческая архитектура", "Места для фотографий"),
-        stops = listOf(
-            Stops(1, "Театральная площадь", "start", "", "", 0.0, 0.0),
-            Stops(2, "Красная площадь", "end", "", "", 0.0, 0.0)
-        )
-    )
-    AppTheme {
-        RouteDetailsScreen(
-            state = RouteDetailsUiState.Success(route, listOf("История", "Архитектура")),
-            onBack = {},
-            onRetry = {},
-            onStartRoute = {}
-        )
-    }
-}
+//@Preview(
+//    showBackground = true,
+//    widthDp = 412,
+//    heightDp = 892,
+//)
+//@Composable
+//private fun RouteDetailsPreview() {
+//    val route = Route(
+//        id = 1,
+//        name = "Прогулка по центру",
+//        city = "Москва",
+//        imageUrl = "",
+//        description = "Пешая прогулка по историческому центру Москвы.",
+//        categoryIds = emptyList(),
+//        transportTypeId = 6,
+//        metrics = RouteMetrics(durationMinutes = 45, distanceMeters = 2400),
+//        highlights = listOf("Историческая архитектура", "Места для фотографий"),
+//        stops = listOf(
+//            Stops(1, "Театральная площадь", "start", "", "", 0.0, 0.0),
+//            Stops(2, "Красная площадь", "end", "", "", 0.0, 0.0)
+//        )
+//    )
+//    AppTheme {
+//        RouteDetailsScreen(
+//            state = RouteDetailsUiState.Success(route, listOf("История", "Архитектура")),
+//            onBack = {},
+//            onRetry = {},
+//            onStartRoute = {}
+//        )
+//    }
+//}

@@ -13,3 +13,7 @@ class VasturApplication : Application() {
         }
     }
 }
+
+// savedStateHandle: SavedStateHandle - для чего используется
+// установка точек на карте
+// починить лэндскейпы на экранах маршрута и звершения маршрута

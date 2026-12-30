@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
+import kotlin.time.Duration.Companion.milliseconds
 
 class RouteMapViewModel(
     stops: List<Stops>,
@@ -47,12 +48,11 @@ private const val TIMEOUT_MS = 35_000L
 
 internal suspend fun WalkingRouter.buildWalkingPath(points: List<RoutePoint>): RouteMapUiState {
     val path = try {
-        withTimeoutOrNull(TIMEOUT_MS) {
+        withTimeoutOrNull(TIMEOUT_MS.milliseconds) {
             try {
                 pathThrough(points)
             } catch (_: IOException) {
-                // MapKit can reset its network connection during the first map load.
-                delay(RETRY_DELAY_MS)
+                delay(RETRY_DELAY_MS.milliseconds)
                 pathThrough(points)
             }
         }

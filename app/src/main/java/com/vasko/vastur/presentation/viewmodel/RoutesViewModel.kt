@@ -75,8 +75,6 @@ class RoutesViewModel(
         )
     )
     val search = _search.asStateFlow()
-
-    // Home and the filter draft always use the full catalog in uiState.
     private val _searchSource = MutableStateFlow<RoutesUiState>(RoutesUiState.Loading)
     val searchSource = _searchSource.asStateFlow()
     private var filters: FiltersUiState = FiltersUiState.Loading

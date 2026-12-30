@@ -1,12 +1,10 @@
 package com.vasko.vastur.presentation.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,6 +36,8 @@ import com.vasko.vastur.presentation.ui.theme.Dimens
 import com.vasko.vastur.presentation.viewmodel.AppViewModelFactory
 import com.vasko.vastur.presentation.viewmodel.RouteDetailsViewModel
 import com.vasko.vastur.presentation.viewmodel.RouteMapViewModel
+
+const val ROUTE_NAME_MAX_LINES = 2
 
 @Composable
 fun RouteMapRoute(
@@ -90,41 +90,44 @@ private fun RouteMapScreen(
     onStart: () -> Unit
 ) {
     val route = details.route
-    Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = Dimens.SpacingMedium),
-        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)
-    ) {
-        Text(
-            text = route.name,
-            style = MaterialTheme.typography.titleLarge,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-        Text(
-            text = routeMetricsText(
-                route.stops.size, route.metrics.durationMinutes,
-                route.metrics.distanceMeters / METERS_IN_KILOMETER
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(vertical = Dimens.SpacingSmall)
-                .clip(RoundedCornerShape(Dimens.CornerRadiusExtraLarge))
-                .background(MaterialTheme.colorScheme.surfaceContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            if (state == RouteMapUiState.InvalidStops) {
-                Text(stringResource(R.string.map_invalid_stops), Modifier.padding(Dimens.SpacingMedium))
-            } else {
-                RouteMap(route.stops, (state as? RouteMapUiState.Ready)?.path.orEmpty())
-                if (state == RouteMapUiState.Loading) LoadingState()
+    WalkMapLayout(
+        modifier = Modifier.padding(horizontal = Dimens.SpacingMedium),
+        title = {
+            Text(
+                text = route.name,
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = ROUTE_NAME_MAX_LINES,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = routeMetricsText(
+                    route.stops.size, route.metrics.durationMinutes,
+                    route.metrics.distanceMeters / METERS_IN_KILOMETER
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        },
+        map = {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(vertical = Dimens.SpacingSmall)
+                    .clip(RoundedCornerShape(Dimens.CornerRadiusExtraLarge))
+                    .background(MaterialTheme.colorScheme.surfaceContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                if (state == RouteMapUiState.InvalidStops) {
+                    Text(stringResource(R.string.map_invalid_stops), Modifier.padding(Dimens.SpacingMedium))
+                } else {
+                    RouteMap(route.stops, (state as? RouteMapUiState.Ready)?.path.orEmpty())
+                    if (state == RouteMapUiState.Loading) LoadingState()
+                }
             }
+        },
+        actions = {
+            if (state == RouteMapUiState.Error) CatalogNotice(R.string.map_path_error, onRetry)
+            if (state != RouteMapUiState.InvalidStops) RouteStartButton(details.startStatus, onStart)
         }
-        if (state == RouteMapUiState.Error) CatalogNotice(R.string.map_path_error, onRetry)
-        if (state != RouteMapUiState.InvalidStops) RouteStartButton(details.startStatus, onStart)
-    }
+    )
 }

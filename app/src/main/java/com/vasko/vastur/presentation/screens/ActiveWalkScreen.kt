@@ -48,6 +48,7 @@ import com.vasko.vastur.presentation.state.RouteDetailsUiState
 import com.vasko.vastur.presentation.state.RouteMapUiState
 import com.vasko.vastur.presentation.ui.components.LoadingState
 import com.vasko.vastur.presentation.ui.components.map.RouteMap
+import com.vasko.vastur.presentation.ui.components.map.WalkLocation
 import com.vasko.vastur.presentation.ui.components.map.rememberWalkLocation
 import com.vasko.vastur.presentation.ui.components.routes.CatalogNotice
 import com.vasko.vastur.presentation.ui.theme.Dimens
@@ -120,42 +121,92 @@ fun ActiveWalkRoute(
             else CatalogNotice(R.string.state_error_title, details::retry)
             return@Column
         }
+
         val stops = current.route.stops
         val index = current.stopIndex
         val stop = stops.getOrNull(index)
-        Text(current.route.name, style = MaterialTheme.typography.bodyMedium, maxLines = 1,
-            overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
         val targets = remember(stops, index) {
             stops.drop(index).map { RoutePoint(it.latitude, it.longitude) }
         }
+
         val valid = stop != null && stops.all { RoutePoint(it.latitude, it.longitude).isValid }
-        if (valid && BuildConfig.MAPKIT_API_KEY.isNotBlank()) {
-            WalkMap(current, model, targets, camera, { camera = maxOf(camera, 0) + 1 }, Modifier.weight(1f))
-        } else {
-            Text(stringResource(if (valid) R.string.map_no_key else R.string.map_invalid_stops), Modifier.weight(1f))
+        val location = if (valid && BuildConfig.MAPKIT_API_KEY.isNotBlank()) rememberWalkLocation() else null
+        val leg by model.leg.collectAsStateWithLifecycle()
+        val rest by model.remaining.collectAsStateWithLifecycle()
+        if (location != null) {
+            LaunchedEffect(targets, location.position) {
+                model.update(targets, location.position)
+            }
         }
-        Surface(shape = RoundedCornerShape(Dimens.CornerRadiusExtraLarge)) {
-            Column(Modifier.padding(Dimens.SpacingMedium), verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)) {
-                if (stop != null) {
-                    Text(stringResource(R.string.walk_stop_number, index + 1, stops.size),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
-                    Text(stop.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(stringResource(if (index == 0) R.string.walk_first else R.string.walk_next),
-                        style = MaterialTheme.typography.bodySmall)
-                }
-                if (failed) Text(stringResource(R.string.walk_save_error), color = MaterialTheme.colorScheme.error)
-                RouteActionButton(
-                    text = stringResource(R.string.walk_finish),
-                    outlined = true,
-                    onClick = if (saving) null else ({ confirm = true })
+
+        WalkMapLayout(
+            title = {
+                Text(
+                    current.route.name,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if (stop != null) {
-                    RouteActionButton(
-                        text = stringResource(R.string.walk_arrived),
-                        outlined = false,
-                        onClick = if (saving) null else ({ save(if (index == stops.lastIndex) onComplete else null) })
-                    )
+            },
+            map = {
+                if (location != null) {
+                    WalkMap(current, location, leg, rest, camera) { camera = maxOf(camera, 0) + 1 }
+                } else {
+                    Text(stringResource(if (valid) R.string.map_no_key else R.string.map_invalid_stops))
                 }
+            },
+            actions = {
+                if (location != null) {
+                    WalkNotices(location, leg, rest) {
+                        model.update(targets, location.position, retry = true)
+                    }
+                }
+                WalkStopCard(
+                    current = current,
+                    saving = saving,
+                    failed = failed,
+                    onFinish = { confirm = true },
+                    onArrive = { save(if (index == stops.lastIndex) onComplete else null) }
+                )
+            }
+        )
+    }
+}
+
+@Composable
+private fun WalkStopCard(
+    current: RouteDetailsUiState.Success,
+    saving: Boolean,
+    failed: Boolean,
+    onFinish: () -> Unit,
+    onArrive: () -> Unit
+) {
+    val stops = current.route.stops
+    val index = current.stopIndex
+    val stop = stops.getOrNull(index)
+    Surface(shape = RoundedCornerShape(Dimens.CornerRadiusExtraLarge)) {
+        Column(Modifier.padding(Dimens.SpacingMedium), verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)) {
+            if (stop != null) {
+                Text(stringResource(R.string.walk_stop_number, index + 1, stops.size),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                Text(stop.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(if (index == 0) R.string.walk_first else R.string.walk_next),
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            if (failed) Text(stringResource(R.string.walk_save_error), color = MaterialTheme.colorScheme.error)
+            RouteActionButton(
+                text = stringResource(R.string.walk_finish),
+                outlined = true,
+                onClick = if (saving) null else onFinish
+            )
+            if (stop != null) {
+                RouteActionButton(
+                    text = stringResource(R.string.walk_arrived),
+                    outlined = false,
+                    onClick = if (saving) null else onArrive
+                )
             }
         }
     }
@@ -184,17 +235,13 @@ private fun WalkHeader(onBack: () -> Unit, onOverview: () -> Unit) {
 @Composable
 private fun WalkMap(
     current: RouteDetailsUiState.Success,
-    model: ActiveWalkViewModel,
-    targets: List<RoutePoint>,
+    location: WalkLocation,
+    leg: RouteMapUiState?,
+    rest: RouteMapUiState?,
     camera: Int,
-    center: () -> Unit,
-    modifier: Modifier
+    center: () -> Unit
 ) {
-    val location = rememberWalkLocation()
-    val leg by model.leg.collectAsStateWithLifecycle()
-    val rest by model.remaining.collectAsStateWithLifecycle()
-    LaunchedEffect(targets, location.position) { model.update(targets, location.position) }
-    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(Dimens.CornerRadiusExtraLarge))) {
+    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(Dimens.CornerRadiusExtraLarge))) {
         RouteMap(
             stops = current.route.stops,
             path = (leg as? RouteMapUiState.Ready)?.path.orEmpty(),
@@ -218,6 +265,15 @@ private fun WalkMap(
             LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.BottomCenter))
         }
     }
+}
+
+@Composable
+private fun WalkNotices(
+    location: WalkLocation,
+    leg: RouteMapUiState?,
+    rest: RouteMapUiState?,
+    onRetry: () -> Unit
+) {
     if (!location.permitted || !location.enabled) {
         TextButton(onClick = location.settings) {
             Text(stringResource(if (!location.permitted) R.string.walk_permission else R.string.walk_location_settings),
@@ -227,6 +283,6 @@ private fun WalkMap(
         Text(stringResource(R.string.walk_locating), style = MaterialTheme.typography.bodySmall)
     }
     if (leg == RouteMapUiState.Error || rest == RouteMapUiState.Error) {
-        CatalogNotice(R.string.map_path_error) { model.update(targets, location.position, retry = true) }
+        CatalogNotice(R.string.map_path_error, onRetry)
     }
 }

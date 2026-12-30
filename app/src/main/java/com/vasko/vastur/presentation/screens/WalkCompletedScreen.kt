@@ -52,23 +52,37 @@ fun WalkCompletedRoute(details: RouteDetailsViewModel, onHome: () -> Unit) {
 
 @Composable
 fun WalkCompletedScreen(route: Route, onHome: () -> Unit) {
-    Column(
+    val isLandscape = isWalkLandscape()
+    Row(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding()
-            .padding(horizontal = Dimens.SpacingMedium, vertical = Dimens.SpacingSmall)
+            .padding(horizontal = Dimens.SpacingMedium, vertical = Dimens.SpacingSmall),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMedium)
     ) {
+        if (isLandscape) {
+            CatWithMapIllustration(Modifier.weight(1f).size(204.dp))
+        }
+        WalkSummary(route, onHome, isLandscape, Modifier.weight(2f))
+    }
+}
+
+@Composable
+private fun WalkSummary(route: Route, onHome: () -> Unit, isLandscape: Boolean, modifier: Modifier) {
+    val spacing = if (isLandscape) Dimens.SpacingSmall else Dimens.SpacingMedium
+    Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)) {
         Column(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(vertical = Dimens.SpacingExtraLarge),
+                .padding(vertical = if (isLandscape) Dimens.SpacingSmall else Dimens.SpacingExtraLarge),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMedium)
+            verticalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterVertically)
         ) {
-            CatWithMapIllustration(Modifier.size(204.dp))
+            if (!isLandscape) CatWithMapIllustration(Modifier.size(204.dp))
             Text(
                 text = stringResource(R.string.walk_completed),
                 style = MaterialTheme.typography.headlineMedium,
@@ -96,7 +110,7 @@ fun WalkCompletedScreen(route: Route, onHome: () -> Unit) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = Dimens.SpacingSmall, vertical = Dimens.SpacingExpanded),
+                        .padding(horizontal = Dimens.SpacingSmall, vertical = if (isLandscape) Dimens.SpacingSmall else Dimens.SpacingExpanded),
                     horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingVerySmall)
                 ) {
                     WalkMetric(

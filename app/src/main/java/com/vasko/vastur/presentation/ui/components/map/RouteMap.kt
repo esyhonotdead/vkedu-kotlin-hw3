@@ -43,10 +43,9 @@ internal fun RouteMap(
     val context = LocalContext.current
     val padding = with(LocalDensity.current) { Dimens.SpacingHuge.toPx() }
     val view = remember(context) {
-        // AndroidView supplies the layout constraints. The XML enables texture rendering for clipping.
         @SuppressLint("InflateParams")
         val mapView = LayoutInflater.from(context).inflate(R.layout.route_map, null) as MapView
-        mapView.mapWindow.map.setPoiLimit(0)
+        mapView.mapWindow.map.poiLimit = 0
         mapView
     }
     val description = stringResource(R.string.map_accessibility, stops.joinToString { it.name })
@@ -121,7 +120,6 @@ internal fun RouteMap(
             }
         }
 
-        // Include both the requested stops and any detours along the pedestrian path.
         val bounds = Geometry.fromPolyline(Polyline(points + line + rest))
         fun fit(width: Int, height: Int) {
             if (width <= 0 || height <= 0) return

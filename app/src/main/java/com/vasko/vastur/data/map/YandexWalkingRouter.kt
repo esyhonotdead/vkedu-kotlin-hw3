@@ -38,7 +38,6 @@ class YandexWalkingRouter : WalkingRouter {
                     }
                 }
             }
-            // The empty RouteOptions constructor leaves a required JNI field null.
             val options = RouteOptions(FitnessOptions())
             val session = router.requestRoutes(waypoints, TimeOptions(), options, listener)
             continuation.invokeOnCancellation { session.cancel() }
